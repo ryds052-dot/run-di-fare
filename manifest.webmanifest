@@ -1,0 +1,14 @@
+{
+  "name": "Yaad Road",
+  "short_name": "Yaad Road",
+  "description": "Name the answer nobody else will say. A Jamaican trivia road trip in a route taxi.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffcf1a",
+  "theme_color": "#ffcf1a",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

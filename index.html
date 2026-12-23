@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Yaad Road</title>
+    <meta
+      name="claude:search"
+      content="Yaad Road is a Jamaican trivia game set in a full-screen illustrated coast road. You drive a route taxi through eight timed stops while day turns to night, naming the rarest right answer you can. Rarer answers fill more seats and pay more, and the fares buy a boarding pass abroad or fill a barrel coming home. Players can dispute an answer or suggest a question."
+    />
+    <meta
+      name="description"
+      content="Name the answer nobody else will say. A Jamaican trivia road trip in a route taxi."
+    />
+    <meta name="theme-color" content="#ffcf1a" />
+    <meta property="og:title" content="Yaad Road" />
+    <meta
+      property="og:description"
+      content="Name the answer nobody else will say. A Jamaican trivia road trip in a route taxi."
+    />
+    <meta property="og:image" content="assets/og.png" />
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/icon-512.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <script>
+      if (!matchMedia('(prefers-reduced-motion:reduce)').matches) document.documentElement.classList.add('cold');
+    </script>
+
+    <canvas id="cv" aria-hidden="true"></canvas>
+    <div id="app">
+      <div id="title">
+        <div id="plat">
+          <claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share>
+        </div>
+        <h1 aria-label="Yaad Road">
+          <span aria-hidden="true"
+            ><i style="--i: 0">Y</i><i style="--i: 1">a</i><i style="--i: 2">a</i><i style="--i: 3">d</i><br /><i
+              style="--i: 4"
+              >R</i
+            ><i style="--i: 5">o</i><i style="--i: 6">a</i><i style="--i: 7">d</i></span
+          >
+        </h1>
+        <p id="tag">Say what nobody else will. Catch the flight.</p>
+      </div>
+      <div id="hud" hidden>
+        <div class="top">
+          <div class="sign" id="sign"><span id="s1"></span><span class="d" id="s2"></span></div>
+          <button type="button" id="b-out" aria-label="Leave this run and go to the start screen">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M3 11.500 12 4l9 7.500M6 10v10h12V10"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.600"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg></button
+          ><button type="button" id="clk"><span id="c1"></span><span class="d" id="c2" role="timer"></span></button>
+        </div>
+        <div id="line" aria-hidden="true"></div>
+      </div>
+      <div id="say" hidden>
+        <h2 id="q"></h2>
+        <div class="said">
+          <p id="msg" role="status"></p>
+          <button type="button" id="no" hidden>Should be accepted</button>
+        </div>
+      </div>
+      <div class="gap"></div>
+
+      <section class="dash" id="home">
+        <div class="seg" id="dir" role="group" aria-label="Direction">
+          <button type="button" id="d-out" data-d="out">Going a foreign</button
+          ><button type="button" id="d-in" data-d="in">Coming home</button>
+        </div>
+        <div class="cta">
+          <button type="button" class="btn red" id="b-day">Drive today's route</button>
+          <div class="two">
+            <button type="button" class="btn wht" id="b-free">Free run</button
+            ><button type="button" class="btn wht" id="b-how">How to play</button
+            ><button type="button" class="btn wht" id="b-sug">Add a question</button
+            ><button type="button" class="btn wht" id="b-snd"></button>
+          </div>
+        </div>
+        <p id="best"></p>
+      </section>
+      <section class="dash" id="play" hidden>
+        <div class="fare">
+          <span class="d" id="cash">$0</span>
+          <div class="goal">
+            <span id="next"></span>
+            <div><i id="bar"></i></div>
+          </div>
+          <button type="button" id="b-mute"></button>
+        </div>
+        <p id="lad">Rarest answer wins the biggest fare</p>
+        <div id="seats"></div>
+        <form id="f" autocomplete="off">
+          <input
+            id="ans"
+            aria-label="Your answer"
+            placeholder="Name a rare one"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            maxlength="40"
+          /><button class="btn">Pick up</button>
+        </form>
+        <div id="keys" aria-hidden="true"></div>
+        <div class="last">
+          <button type="button" id="sp" tabindex="-1">space</button
+          ><button type="button" class="btn" id="b-go"></button>
+        </div>
+      </section>
+    </div>
+
+    <section id="end" hidden>
+      <h2 id="eh"></h2>
+      <div class="pass">
+        <div class="ph"><span id="ph1"></span><span id="ph2"></span></div>
+        <div class="pb">
+          <div id="fly"></div>
+          <div class="facts" id="facts"></div>
+        </div>
+        <div class="tear"></div>
+        <div class="stub">
+          <div id="sq" role="img"></div>
+          <div class="code" aria-hidden="true"></div>
+        </div>
+        <div class="stampx d" id="miss">No fare</div>
+      </div>
+      <div class="acts">
+        <button type="button" class="btn red" id="b-copy">Copy result to share</button
+        ><button type="button" class="btn wht" id="b-again">Free run</button
+        ><button type="button" class="btn wht" id="b-home">Home</button
+        ><button type="button" class="btn wht" id="b-sug2" style="grid-column: 1/-1">Add a question</button>
+      </div>
+      <p id="cm" role="status" hidden></p>
+      <div class="card">
+        <h3>Your route</h3>
+        <ul id="log"></ul>
+        <p class="fine">Prototype: rarity is estimated, not yet counted from real players. Fares are play money.</p>
+      </div>
+    </section>
+    <div id="stamp" aria-hidden="true">
+      <div class="d" id="st1"></div>
+      <div class="d" id="st2"></div>
+    </div>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div id="wipe" aria-hidden="true"></div>
+    <dialog id="how" aria-labelledby="hh">
+      <h2 id="hh">How to play</h2>
+      <ol>
+        <li><b>Don't say the obvious one.</b> Name a right answer that hardly anybody else would think of.</li>
+        <li>
+          Say the question is “Name a fruit”.
+          <div class="pay">
+            <span style="background: var(--yel)"><b>$500</b>Mango</span
+            ><span style="background: #bfe9ff"><b>$1,000</b>Naseberry</span
+            ><span style="background: var(--grn); color: #fff"><b>$2,000</b>Tamarind</span
+            ><span style="background: var(--red); color: #fff"><b>$3,500</b>Hog plum</span>
+          </div>
+        </li>
+        <li>
+          The rarer it is, the more people pile into the taxi. You get <b>one answer and 30 seconds</b> at each of eight
+          stops, then the taxi drives off.
+        </li>
+        <li>Your fares buy the ticket, as far as London. Coming home, they fill the barrel.</li>
+      </ol>
+      <label class="chk" for="calm"><input type="checkbox" id="calm" /> No timer. Mi want time fi think.</label>
+      <button type="button" class="btn" id="b-ok">Mi ready</button>
+    </dialog>
+    <dialog id="sug" aria-labelledby="sh">
+      <h2 id="sh">Add a question</h2>
+      <form id="sf">
+        <label for="sq1"
+          >Your question<input id="sq1" maxlength="120" required placeholder="Name a Jamaican record producer"
+        /></label>
+        <label for="sa1"
+          >Right answers, obvious ones first<textarea
+            id="sa1"
+            rows="3"
+            maxlength="600"
+            required
+            placeholder="One per line, or use commas"
+          ></textarea>
+        </label>
+        <button class="btn">Save question</button>
+      </form>
+      <div id="box" hidden>
+        <p><b id="bn"></b> They only reach us when you send them.</p>
+        <ul id="bl"></ul>
+        <a class="btn wa" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a>
+        <div class="pair">
+          <button type="button" class="btn wht" id="b-cs">Copy instead</button
+          ><button type="button" class="btn wht" id="b-cl">Clear list</button>
+        </div>
+      </div>
+      <p id="sm" role="status" style="margin: 12px 0"></p>
+      <button type="button" class="btn wht" id="b-sx" style="box-shadow: inset 0 0 0 2px var(--ink)">Close</button>
+    </dialog>
+    <div id="turn">Turn your phone upright to drive</div>
+    <script type="module" src="src/game.js"></script>
+  </body>
+</html>
