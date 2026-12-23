@@ -1,7 +1,6 @@
 // The game itself: state, the moving world, and the screens.
-import { find } from './match.js';
-import { Q } from './questions.js';
-import { PAY, SECS, ROUTES, TIERS, CODES, MARK, dayNumber, pickDaily, pickFree } from './rules.js';
+import { judge, pickDaily, dayNumber, untilNext } from './daily.js';
+import { PAY, SECS, ROUTES, TIERS, CODES, MARK } from './rules.js';
 import { sound, hush, wake, tone, horn, ding, buzz, thud, whoosh, tap, clink } from './audio.js';
 import {
   c,
@@ -26,7 +25,22 @@ import {
 
 const $ = (i) => document.getElementById(i),
   money = (n) => '$' + n.toLocaleString('en-US');
-const today = dayNumber;
+const today = () => dayNumber();
+const TODAY = new Map();
+const routeOf = (day) => TODAY.get(day) || TODAY.set(day, pickDaily(day)).get(day);
+const ask = (n) => routeOf(S.day).questions[n];
+const full = (q) => q.t + (q.rule ? ` (${q.rule[0].toLowerCase()}${q.rule.slice(1)})` : '');
+const dateOf = (day) =>
+  new Date(day * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const wait = () => {
+  const m = Math.ceil(untilNext() / 6e4);
+  return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h ${m % 60}m`;
+};
+/* Today's one run, kept on this device so it can be resumed but not replayed. */
+const todaysRun = () => {
+  const s = load('run', null);
+  return s?.v === 4 && s.day === today() ? s : null;
+};
 const load = (k, d) => {
     try {
       return JSON.parse(localStorage.getItem('yr-' + k)) ?? d;
@@ -612,17 +626,14 @@ const HINT = [
   'Which one would people forget?',
   'Rarer answer, fuller taxi.',
 ];
-function begin(daily) {
-  const pick = daily ? pickDaily(today(), Q.length) : pickFree(Q.length, load('recent', []));
-  save('recent', [...pick.qs, ...load('recent', [])].slice(0, 24));
+function begin() {
+  const day = today();
   S = {
-    v: 3,
+    v: 4,
     view: 'play',
     dir: S.dir,
-    daily,
-    day: today(),
-    route: pick.route,
-    qs: pick.qs,
+    day,
+    route: routeOf(day).route,
     n: 0,
     log: [[]],
     miss: [],
@@ -724,10 +735,6 @@ function finish() {
   S.total = sum();
   tw = null;
   busy = 0;
-  if (S.daily) {
-    const b = load('daily2', {});
-    if (b.day !== S.day) save('daily2', { day: S.day, total: S.total });
-  }
   if (S.total > load('best2', 0)) save('best2', S.total);
   const win = TIERS[S.dir].some((i) => S.total >= i[0]);
   if (win) {
@@ -806,10 +813,15 @@ function pickup(name, rare, pend) {
 function answer(raw) {
   raw = raw.trim();
   if (busy || S.view !== 'play' || !raw) return;
-  const h = find(Q[S.qs[S.n]], raw);
-  if (h) return pickup(h.n, h.r);
-  S.miss[S.n] = raw;
-  S.msg = `“${raw}” isn't on our list.`;
+  const { hit, real } = judge(ask(S.n), raw);
+  if (hit) return pickup(hit.n, hit.r);
+  if (real) {
+    delete S.miss[S.n];
+    S.msg = `${real} is right, but read the twist.`;
+  } else {
+    S.miss[S.n] = raw;
+    S.msg = `“${raw}” isn't on our list.`;
+  }
   nope = vt + 450;
   shake(0.2);
   buzz();
@@ -827,7 +839,7 @@ const inbox = () => load('inbox', []);
 const dispute = (n) => {
   const a = S.miss[n],
     b = inbox();
-  b.push({ q: Q[S.qs[n]].t, a });
+  b.push({ q: full(ask(n)), a });
   save('inbox', b);
   return a;
 };
@@ -855,6 +867,7 @@ function clock() {
   const n = Math.ceil(S.left);
   if (!S.calm && !busy && n !== ls && S.view === 'play') {
     ls = n;
+    save('run', S);
     if (n <= 8 && n > 0) {
       tone(n % 2 ? 880 : 740, 0, 0.07, 'square', 0.05);
       $('c2').style.animation = 'none';
@@ -877,9 +890,21 @@ const el = (t, txt, k) => {
   if (k) e.className = k;
   return e;
 };
+function homeText() {
+  const run = todaysRun(),
+    done = run?.view === 'end';
+  $('b-day').textContent = done ? "See today's result" : run ? "Continue today's route" : "Drive today's route";
+  $('dir').hidden = !!run;
+  $('best').textContent = done
+    ? `You made ${money(run.total)} today. 8 new questions in ${wait()}.`
+    : run
+      ? `You're at stop ${run.n + 1} of 8.`
+      : '8 new questions every day. Same 8 for everybody.';
+}
 function draw(pop) {
   const v = S.view,
     pl = v === 'play';
+  if (v !== 'home') save('run', S);
   $('title').hidden = $('home').hidden = v !== 'home';
   $('hud').hidden = $('play').hidden = !pl;
   $('end').hidden = v !== 'end';
@@ -894,16 +919,9 @@ function draw(pop) {
   if (v === 'home') {
     $('tag').textContent =
       S.dir === 'out' ? 'Say what nobody else will. Catch the flight.' : 'Say what nobody else will. Fill the barrel.';
-    const d = load('daily2', {}),
-      b = load('best2', 0),
-      w = inbox().length;
+    const w = inbox().length;
     $('b-sug').textContent = w ? `Send ${w} suggestion${w > 1 ? 's' : ''}` : 'Add a question';
-    $('best').textContent =
-      d.day === today()
-        ? `Today's first run: ${money(d.total)}. New route tomorrow.`
-        : b
-          ? `Your best run: ${money(b)}`
-          : 'Eight stops. Same route for everybody today.';
+    homeText();
   }
   if (pl) {
     const l = S.log[S.n],
@@ -919,7 +937,9 @@ function draw(pop) {
         (i ? `<i class="${i <= S.n ? 'on' : ''}"></i>` : '') +
         `<b class="${i < S.n ? 'on' : i === S.n ? 'now' : ''}"></b>`,
     ).join('');
-    $('q').textContent = Q[S.qs[S.n]].t;
+    $('q').textContent = ask(S.n).t;
+    $('rule').textContent = ask(S.n).rule;
+    $('rule').hidden = !ask(S.n).rule;
     $('msg').textContent = S.msg;
     $('no').hidden = busy || !S.miss[S.n];
     if (pop) {
@@ -981,7 +1001,7 @@ function result() {
       ? 'Fare too short'
       : 'Come with your two long hands';
   $('ph1').textContent = out ? 'Boarding pass' : 'Barrel slip';
-  $('ph2').textContent = S.daily ? 'Daily route' : 'Free run';
+  $('ph2').textContent = dateOf(S.day);
   $('miss').textContent = w ? (out ? 'Gone!' : 'Reach!') : out ? 'No fare' : 'Empty';
   $('miss').classList.toggle('ok', !!w);
   const box = $('fly');
@@ -1023,10 +1043,10 @@ function result() {
   document.querySelector('.pass').style.setProperty('--hole', '#363d58');
   $('log').replaceChildren(
     ...S.log.map((g, i) => {
-      const q = Q[S.qs[i]],
+      const q = ask(i),
         li = el('li');
       li.append(
-        el('b', q.t),
+        el('b', full(q)),
         el('b', money(g.reduce((s, k) => s + PAY[k[1]], 0))),
         el(
           'span',
@@ -1056,11 +1076,12 @@ function result() {
     }),
   );
   $('cm').hidden = true;
+  $('nxt').textContent = `8 new questions in ${wait()}`;
 }
 function share() {
   const w = prize(),
     sq = ['⬜', '🟨', '🟦', '🟩', '🟥'];
-  return `Yaad Road ${S.daily ? 'daily' : 'free run'} 🚕\n${w ? (S.dir === 'out' ? 'Gone a foreign: ' : 'Brought home: ') + w[1] : S.dir === 'out' ? 'Still a yard' : 'Two long hands'}\n${Array.from({ length: 8 }, (_, i) => sq[Math.max(0, ...(S.log[i] || []).map((k) => k[1]))]).join('')}\n${money(S.total)} in fares${S.log.flat().some((k) => k[2]) ? ' (some under review)' : ''}`;
+  return `Yaad Road, ${dateOf(S.day)} 🚕\n${w ? (S.dir === 'out' ? 'Gone a foreign: ' : 'Brought home: ') + w[1] : S.dir === 'out' ? 'Still a yard' : 'Two long hands'}\n${Array.from({ length: 8 }, (_, i) => sq[Math.max(0, ...(S.log[i] || []).map((k) => k[1]))]).join('')}\n${money(S.total)} in fares${S.log.flat().some((k) => k[2]) ? ' (some under review)' : ''}`;
 }
 
 $('keys').innerHTML = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']
@@ -1096,16 +1117,27 @@ $('dir').onclick = (e) => {
     draw();
   }
 };
-let then = null;
-const go = (d) => {
-  if (load('seen', 0)) wipe(() => begin(d));
-  else {
-    then = d;
-    $('how').showModal();
-  }
+let then = false;
+/* Start today's run, pick it up where it stopped, or show how it went. */
+function today8() {
+  const run = todaysRun();
+  if (!run) return begin();
+  S = run;
+  fxs = [];
+  snap = 1;
+  shown = sum();
+  $('cash').textContent = money(shown);
+  cam = (S.view === 'end' ? 8 : S.n) * GAP;
+  heads = S.view === 'end' ? 0 : crew(S.n);
+  if (S.closed && S.view === 'play') leave(600);
+  draw(true);
+  focus();
+}
+$('b-day').onclick = () => {
+  if (load('seen', 0) || todaysRun()) return wipe(today8);
+  then = true;
+  $('how').showModal();
 };
-$('b-day').onclick = () => go(true);
-$('b-free').onclick = $('b-again').onclick = () => go(false);
 $('no').onclick = () => {
   if (busy || !S.miss[S.n]) return;
   pickup(dispute(S.n), 1, 1);
@@ -1149,6 +1181,7 @@ $('b-home').onclick = $('b-out').onclick = () =>
     gone = 0;
     roll = 1;
     clearTimeout(auto);
+    if (S.view === 'play') save('run', S);
     tw = null;
     busy = 0;
     board = [];
@@ -1158,18 +1191,18 @@ $('b-home').onclick = $('b-out').onclick = () =>
     draw();
   });
 $('b-how').onclick = () => {
-  then = null;
+  then = false;
   $('how').showModal();
 };
 $('b-ok').onclick = () => {
   save('seen', 1);
   const d = then;
-  then = null;
+  then = false;
   $('how').close();
-  if (d !== null) wipe(() => begin(d));
+  if (d) wipe(today8);
 };
 $('how').oncancel = () => {
-  then = null;
+  then = false;
 };
 $('b-snd').onclick = () => {
   snd = snd ? 0 : 1;
@@ -1245,6 +1278,7 @@ setInterval(() => {
   clock();
   if (!S.left) timeup();
 }, 200);
+setInterval(() => S.view === 'home' && !cold && homeText(), 20000);
 addEventListener('resize', size);
 document.fonts?.ready.then(size);
 const start = (d) => {
@@ -1252,7 +1286,7 @@ const start = (d) => {
     $('sq1').value = d.f[0];
     $('sa1').value = d.f[1];
   }
-  if (d && d.S && (d.S.v === 3 || d.S.view === 'home')) {
+  if (d && d.S && (d.S.v === 4 || d.S.view === 'home')) {
     S = d.S;
     if (S.view === 'play') {
       cam = S.n * GAP;

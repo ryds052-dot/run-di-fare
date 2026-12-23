@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { find } from '../src/match.js';
 import { Q } from '../src/questions.js';
-import { ROUTES, TIERS, PAY, STOPS, pickDaily, pickFree } from '../src/rules.js';
+import { ROUTES, TIERS, PAY, STOPS } from '../src/rules.js';
+import { pickDaily, dayNumber, untilNext, judge, makeQuestion, PLAIN_DAYS, TWIST_DAYS } from '../src/daily.js';
 
 const q = (text) => Q.find((x) => x.t.includes(text));
 
@@ -49,23 +50,56 @@ test('wrong answers stay wrong', () => {
     assert.equal(find(q(text), a), null, `${text}: ${a}`);
 });
 
-test('the daily route is the same for everyone and repeats nothing until the bank runs out', () => {
-  const per = Q.length / STOPS;
-  assert.ok(Number.isInteger(per), 'keep the number of questions a multiple of 8');
-  const start = per * 4100,
-    used = [];
-  for (let d = start; d < start + per; d++) {
-    assert.deepEqual(pickDaily(d, Q.length), pickDaily(d, Q.length));
-    used.push(...pickDaily(d, Q.length).qs);
+test('two years of days: always 8 questions on 8 topics, all answerable', () => {
+  const sets = new Set();
+  for (let d = 20800; d < 20800 + 730; d++) {
+    const { questions } = pickDaily(d);
+    assert.equal(questions.length, STOPS);
+    assert.equal(new Set(questions.map((x) => x.id.split('.')[0])).size, STOPS, `day ${d} repeats a topic`);
+    for (const x of questions)
+      for (const r of [1, 2, 3, 4])
+        assert.ok(
+          x.a.some((a) => a.r === r),
+          `${x.t} ${x.rule}`,
+        );
+    sets.add(
+      questions
+        .map((x) => x.id)
+        .sort()
+        .join(),
+    );
   }
-  assert.equal(new Set(used).size, Q.length);
+  assert.equal(sets.size, 730, 'no two days are the same');
 });
 
-test('a free run skips recent questions', () => {
-  const recent = [...Array(24).keys()];
-  const { qs } = pickFree(Q.length, recent);
-  assert.equal(new Set(qs).size, STOPS);
-  assert.ok(qs.every((i) => !recent.includes(i)));
+test('nothing repeats inside a cycle', () => {
+  const run = (days, twisted) => {
+    const start = days * Math.ceil(20800 / days);
+    const ids = Array.from({ length: days }, (_, i) => pickDaily(start + i).questions)
+      .flat()
+      .filter((x) => !!x.rule === twisted)
+      .map((x) => x.id);
+    assert.equal(new Set(ids).size, ids.length);
+  };
+  run(PLAIN_DAYS, false);
+  run(TWIST_DAYS, true);
+});
+
+test('the day changes at midnight in Jamaica for everyone', () => {
+  const midnight = Date.UTC(2026, 11, 24, 5);
+  assert.equal(dayNumber(midnight) - dayNumber(midnight - 1), 1);
+  assert.equal(untilNext(midnight - 6e4), 6e4);
+});
+
+test('twists are enforced, but any accepted name can satisfy them', () => {
+  const deejay = Q.findIndex((x) => x.t.includes('deejay'));
+  let i = 1;
+  while (makeQuestion(deejay, i).rule !== 'Must start with C') i++;
+  const x = makeQuestion(deejay, i);
+  assert.equal(judge(x, 'Capleton').hit.n, 'Capleton');
+  assert.equal(judge(x, 'Cobra').hit.n, 'Mad Cobra');
+  assert.equal(judge(x, 'Beenie Man').real, 'Beenie Man');
+  assert.deepEqual(judge(x, 'zzzz'), {});
 });
 
 test('routes have eight stops and every prize can be won', () => {

@@ -1254,3 +1254,24 @@ dialog .btn {
     display: grid;
   }
 }
+
+#rule {
+  display: inline-block;
+  margin-top: 7px;
+  background: var(--red);
+  color: #fff;
+  border-radius: 8px;
+  padding: 3px 10px;
+  font-weight: 800;
+  font-size: 16px;
+}
+.two #b-sug {
+  order: 3;
+  grid-column: 1/-1;
+}
+#nxt {
+  color: #fff;
+  text-align: center;
+  font-weight: 600;
+  margin-top: 16px;
+}

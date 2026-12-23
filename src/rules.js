@@ -61,7 +61,7 @@ export function rng(s) {
 }
 
 export const STOPS = 8;
-const shuffle = (n, r) => {
+export const shuffle = (n, r) => {
   const o = [...Array(n).keys()];
   for (let i = n - 1; i > 0; i--) {
     const j = Math.floor(r() * (i + 1));
@@ -69,20 +69,3 @@ const shuffle = (n, r) => {
   }
   return o;
 };
-/** Days since 1970 on the player's own calendar. */
-export const dayNumber = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
-/** The whole bank is dealt out before any daily question repeats. */
-export function pickDaily(day, total) {
-  const per = Math.floor(total / STOPS),
-    at = day % per;
-  return {
-    route: day % 2,
-    qs: shuffle(total, rng(Math.floor(day / per) * 7919 + 13)).slice(at * STOPS, (at + 1) * STOPS),
-  };
-}
-/** A free run avoids the questions in `recent`. */
-export function pickFree(total, recent = [], rand = Math.random) {
-  const o = shuffle(total, rand),
-    fresh = o.filter((i) => !recent.includes(i));
-  return { route: Math.floor(rand() * 2), qs: [...fresh, ...o.filter((i) => recent.includes(i))].slice(0, STOPS) };
-}

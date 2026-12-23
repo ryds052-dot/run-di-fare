@@ -2,6 +2,8 @@
 
 A Jamaican trivia road trip. You drive a route taxi through eight stops to the airport. At each stop you get one question, 30 seconds and one answer. The rarer the right answer, the more people pile in and the bigger the fare. Fares buy your ticket abroad or, coming home, fill the barrel.
 
+Everyone gets the same 8 questions each day, one play per day. A new 8 arrives at midnight in Jamaica.
+
 Plain HTML, CSS and JavaScript. No framework and no packages to install.
 
 ![Yaad Road](assets/og.png)
@@ -32,17 +34,24 @@ Edit `src/questions.js`. Each question is a prompt and four groups of answers, o
 
 - Commas separate answers. `|` adds other accepted spellings; the first one is shown.
 - Capitals, accents, punctuation and small typos are already forgiven.
-- Keep the total a multiple of 8, so the daily route uses every question before repeating.
+- Keep the total an even number.
 - Run `npm test`. It catches missing tiers and one spelling pointing to two answers. It can't tell whether an answer is true.
 
-Adding or reordering questions changes upcoming daily routes.
+Adding, removing or reordering questions changes today's set too, so publish changes just after midnight in Jamaica.
+
+## How the daily 8 works
+
+`src/daily.js` builds each day from the date, so every player gets the same set with no server. Each day has 2 straight questions and 6 with a twist, such as "Must start with S". The 40 topics make about 600 different questions. A twisted one comes back after about three months, a straight one after 20 days, and each cycle is dealt in a new order. Every topic you add makes more.
+
+The one-play limit is kept in the player's browser, so clearing site data resets it.
 
 ## Where things are
 
 | File | What it does |
 | --- | --- |
-| `src/questions.js` | The 40 questions and their answers |
-| `src/rules.js` | Timer, fares, prizes, routes, daily picks |
+| `src/questions.js` | The 40 topics and their answers |
+| `src/rules.js` | Timer, fares, prizes and routes |
+| `src/daily.js` | Builds each day's 8 questions |
 | `src/match.js` | Decides whether a typed answer counts |
 | `src/game.js` | Game flow, screens and the moving world |
 | `src/art.js` | Taxi, people, landmarks and sky colours |
