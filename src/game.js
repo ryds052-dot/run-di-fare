@@ -889,10 +889,9 @@ function pickup(name, rare, pend, typed) {
     thud(0.5);
     navigator.vibrate?.([30, 40, 60]);
   }
-  $('st0').innerHTML = pend ? '' : fruitSvg(rare);
-  $('st1').textContent = pend ? 'Noted!' : FRUIT[rare].name + '!';
+  $('st1').textContent = pend ? 'Noted!' : FRUIT[rare].level + '!';
   $('st1').style.color = ['', '#fff', '#c9f08a', '#ffb347', '#ffcf1a'][rare];
-  $('st2').textContent = streak > 1 ? streak + ' in a row!' : '';
+  $('st2').textContent = `+${money(PAY[rare])}${streak > 1 ? `, ${streak} in a row!` : ''}`;
   const s = $('stamp');
   s.classList.toggle('big', rare === 4 && !pend);
   s.classList.remove('go');
@@ -1037,7 +1036,7 @@ function draw(pop) {
     $('seats').innerHTML = [1, 2, 3, 4]
       .map(
         (r) =>
-          `<div class="r${r}${got === r ? ' hit' : ''}"><b>${fruitSvg(r)}${money(PAY[r])}</b>${FRUIT[r].name}</div>`,
+          `<div class="r${r}${got === r ? ' hit' : ''}"><b>${fruitSvg(r)}${money(PAY[r])}</b>${FRUIT[r].level}</div>`,
       )
       .join('');
     const t = sum(),
@@ -1100,7 +1099,7 @@ function result() {
     ...[
       ['Fares', money(S.total)],
       ['Passengers', f.reduce((a, k) => a + k[1], 0)],
-      ['Breadfruit', f.filter((k) => k[1] === 4).length],
+      ['Genius', f.filter((k) => k[1] === 4).length],
       ['Answered', f.length + '/8'],
     ].map(([k, x]) => {
       const d = el('div', k);
@@ -1112,7 +1111,7 @@ function result() {
   $('sq').innerHTML = top.map((r, i) => `<i class="r${r}" style="--i:${i}">${r ? fruitSvg(r) : ''}</i>`).join('');
   $('sq').setAttribute(
     'aria-label',
-    'Your load, stop by stop: ' + top.map((r) => (r ? FRUIT[r].name : 'nothing')).join(', '),
+    'Your answers, stop by stop: ' + top.map((r) => (r ? FRUIT[r].level : 'none')).join(', '),
   );
   document.querySelector('.pass').style.setProperty('--hole', '#363d58');
   $('log').replaceChildren(
@@ -1145,7 +1144,7 @@ function result() {
         .filter((k) => k.r === 4 && !g.some((z) => z[0] === k.n))
         .slice(0, 3)
         .map((k) => k.n);
-      if (m.length) li.append(el('em', 'Breadfruit answers: ' + m.join(', ')));
+      if (m.length) li.append(el('em', 'Genius answers: ' + m.join(', ')));
       return li;
     }),
   );
@@ -1226,7 +1225,7 @@ function share() {
 }
 
 $('lv').innerHTML = [1, 2, 3, 4]
-  .map((r) => `<span class="r${r}">${fruitSvg(r)}<b>${money(PAY[r])}</b>${FRUIT[r].name}</span>`)
+  .map((r) => `<span class="r${r}">${fruitSvg(r)}<b>${money(PAY[r])}</b>${FRUIT[r].level}</span>`)
   .join('');
 $('keys').innerHTML = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']
   .map(

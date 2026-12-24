@@ -1,4 +1,4 @@
-// The four fares. The rarer the answer, the more wanted the fruit. Each is drawn once, as [path, colour]
+// The four fares. The level is what players read. The fruit is only a picture, never the answer. Each is drawn once, as [path, colour]
 // layers in a 48 by 48 box, and used on the canvas and in the page.
 const oval = (x, y, a, b, f) => [`M${x - a} ${y}a${a} ${b} 0 1 0 ${a * 2} 0a${a} ${b} 0 1 0 ${-a * 2} 0z`, f];
 const guinep = (x, y) => [
@@ -17,6 +17,7 @@ export const FRUIT = [
   null,
   {
     name: 'June plum',
+    level: 'Obvious',
     emoji: '🍋',
     art: [
       ['M23 13Q22 7 26 3l3 1q-3 4-3 9z', '#7a4f2c'],
@@ -34,6 +35,7 @@ export const FRUIT = [
   },
   {
     name: 'Guinep',
+    level: 'Decent',
     emoji: '🫒',
     art: [
       ['M22 2l4 0 1 20-4 0zM23 13L11 20l1 2 13-6zM25 13l13 7-1 2-13-6z', '#7a4f2c'],
@@ -51,6 +53,7 @@ export const FRUIT = [
   },
   {
     name: 'Julie mango',
+    level: 'Rare',
     emoji: '🥭',
     art: [
       ['M32 10Q32 5 36 2l3 2q-4 3-4 7z', '#7a4f2c'],
@@ -73,6 +76,7 @@ export const FRUIT = [
   },
   {
     name: 'Breadfruit',
+    level: 'Genius',
     emoji: '🍈',
     art: [
       ['M21 11L20 2h6l-1 9z', '#7a5a2c'],

@@ -1378,11 +1378,6 @@ dialog .btn {
   height: 44px;
   margin: 0 auto 4px;
 }
-#st0 .fr {
-  width: 120px;
-  height: 120px;
-  margin: 0 auto -6px;
-}
 #sq i,
 #sq .r1,
 #sq .r2,
@@ -1402,10 +1397,6 @@ dialog .btn {
   #seats .r4 .fr {
     width: 20px;
     height: 20px;
-  }
-  #st0 .fr {
-    width: 84px;
-    height: 84px;
   }
 }
 
@@ -1442,10 +1433,6 @@ dialog .btn {
 }
 #stamp {
   top: 42%;
-}
-#st0 .fr {
-  width: 96px;
-  height: 96px;
 }
 .stub {
   flex-direction: column;
