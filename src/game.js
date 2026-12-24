@@ -29,6 +29,9 @@ import {
 
 const $ = (i) => document.getElementById(i),
   money = (n) => '$' + n.toLocaleString('en-US');
+// Share the address the player is on, unless this is a preview or an offline copy.
+const SITE =
+  /^https:/.test(location.href) && window.top === window && !/claude/.test(location.host) ? location.host : CONFIG.SITE;
 const today = () => dayNumber();
 let route = null;
 const routeOf = (day, guest) => {
@@ -1252,7 +1255,7 @@ function postcard() {
     );
     box(0, 1190, 1080, 160, '#ffcf1a');
     text('How far yuh reach?', 1262, 62, '#0d1b2a');
-    text('run-di-fare.vercel.app', 1318, 38, '#0d1b2a', 'Outfit');
+    text(SITE, 1318, 38, '#0d1b2a', 'Outfit');
   } finally {
     useContext(main);
   }
@@ -1261,7 +1264,7 @@ function postcard() {
 function share() {
   const w = prize(),
     sq = ['⬜', ...FRUIT.slice(1).map((x) => x.emoji)];
-  return `Run Di Fare, ${dateOf(S.day)} 🚕\n${w ? (S.dir === 'out' ? 'Gone a foreign: ' : 'Brought home: ') + w[1] : S.dir === 'out' ? 'Still a yard' : 'Two long hands'}\n${Array.from({ length: 8 }, (_, i) => sq[Math.max(0, ...(S.log[i] || []).map((k) => k[1]))]).join('')}\n${money(S.total)} in fares${S.log.flat().some((k) => k[2]) ? ' (some under review)' : ''}\nHow far yuh reach?\nhttps://run-di-fare.vercel.app`;
+  return `Run Di Fare, ${dateOf(S.day)} 🚕\n${w ? (S.dir === 'out' ? 'Gone a foreign: ' : 'Brought home: ') + w[1] : S.dir === 'out' ? 'Still a yard' : 'Two long hands'}\n${Array.from({ length: 8 }, (_, i) => sq[Math.max(0, ...(S.log[i] || []).map((k) => k[1]))]).join('')}\n${money(S.total)} in fares${S.log.flat().some((k) => k[2]) ? ' (some under review)' : ''}\nHow far yuh reach?\nhttps://${SITE}`;
 }
 
 $('lv').innerHTML = [1, 2, 3, 4]
