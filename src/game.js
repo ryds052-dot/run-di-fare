@@ -65,21 +65,15 @@ const load = (k, d) => {
 
 const still = matchMedia('(prefers-reduced-motion:reduce)'),
   touch = matchMedia('(pointer:coarse)');
-let S = { view: 'home', dir: load('dir', 'out') },
+let S = { view: 'home' },
   last = 0,
   busy = 0,
   snd = (sound.on = load('snd', 1)),
   shown = 0;
 const crew = (n) => S.log[n]?.[0]?.[1] || 0;
 const sum = () => S.log.reduce((t, l) => t + l.reduce((a, i) => a + PAY[i[1]], 0), 0);
-const places = () => {
-  const r = ROUTES[S.route];
-  return S.dir === 'out' ? r.stops : [...r.stops].reverse();
-};
-const marks = () => {
-  const m = MARK[S.route || 0];
-  return S.dir === 'out' ? [...m, 'air'] : [...m].reverse().concat('house');
-};
+const places = () => ROUTES[S.route].stops;
+const marks = () => [...MARK[S.route || 0], 'air'];
 const fmt = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 
 /* ---------- the world, drawn on canvas ---------- */
@@ -716,7 +710,6 @@ function begin() {
   S = {
     v: 5,
     view: 'play',
-    dir: S.dir,
     day,
     route: routeOf(day, guest).route,
     guest,
@@ -785,7 +778,7 @@ function drive() {
   $('ans').blur();
   const p = S.n < 7 ? places()[S.n + 1].split(', ') : null;
   $('s1').textContent = 'Next stop';
-  $('s2').textContent = p ? p[0] : S.dir === 'out' ? 'Airport' : 'Yard';
+  $('s2').textContent = p ? p[0] : 'Airport';
   swing();
   tw = {
     a: cam,
@@ -831,10 +824,10 @@ function finish() {
       answers: S.log.flatMap((l, i) => (l[0] && !l[0][2] ? [[ask(i).t, l[0][0], l[0][1]]] : [])),
     });
   }
-  const win = TIERS[S.dir].some((i) => S.total >= i[0]);
+  const win = TIERS.some((i) => S.total >= i[0]);
   if (win) {
     ding(4);
-    if (S.dir === 'out') plane = vt;
+    plane = vt;
   } else buzz();
   draw();
   $('end').scrollTop = 0;
@@ -989,7 +982,6 @@ function homeText() {
   const run = todaysRun(),
     done = run?.view === 'end';
   $('b-day').textContent = done ? "See today's result" : run ? "Continue today's route" : "Drive today's route";
-  $('dir').hidden = !!run;
   $('best').textContent = done
     ? `You made ${money(run.total)} today. 8 new questions in ${wait()}.`
     : run
@@ -1004,16 +996,11 @@ function draw(pop) {
   $('hud').hidden = $('play').hidden = !pl;
   $('end').hidden = v !== 'end';
   $('say').hidden = !pl || !!tw;
-  $('dir')
-    .querySelectorAll('button')
-    .forEach((b) => b.setAttribute('aria-pressed', b.dataset.d === S.dir));
   $('b-snd').textContent = snd ? 'Sound on' : 'Sound off';
   $('b-mute').setAttribute('aria-label', snd ? 'Turn sound off' : 'Turn sound on');
   $('b-mute').innerHTML =
     `<svg width="26" height="24" viewBox="0 0 26 24" aria-hidden="true"><path d="M2 9h5l6-5v16l-6-5H2z" fill="currentColor"/><path d="${snd ? 'M17 8q3 4 0 8M20 5q6 7 0 14' : 'M17 9l6 6M23 9l-6 6'}" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg>`;
   if (v === 'home') {
-    $('tag').textContent =
-      S.dir === 'out' ? 'Say what nobody else will. Catch the flight.' : 'Say what nobody else will. Fill the barrel.';
     const w = inbox().length;
     $('b-sug').textContent = w ? `Send ${w} suggestion${w > 1 ? 's' : ''}` : 'Add a question';
     homeText();
@@ -1054,7 +1041,7 @@ function draw(pop) {
       )
       .join('');
     const t = sum(),
-      up = [...TIERS[S.dir]].reverse(),
+      up = [...TIERS].reverse(),
       nx = up.find((i) => i[0] > t),
       pv = [0, ...up.map((i) => i[0])].filter((x) => x <= t).pop();
     $('next').textContent = nx ? `${nx[1]} at ${money(nx[0])}` : 'Top prize reached';
@@ -1086,42 +1073,29 @@ function count(to) {
     if (k === 1) clearInterval(ct);
   }, 30);
 }
-const prize = () => TIERS[S.dir].find((i) => S.total >= i[0]);
+const prize = () => TIERS.find((i) => S.total >= i[0]);
 function result() {
   const w = prize(),
-    out = S.dir === 'out',
     a = ROUTES[S.route].air,
     from = a[0] === 'S' ? 'MBJ' : 'KIN',
     f = S.log.flat();
-  $('eh').textContent = w
-    ? out
-      ? 'You gone a foreign!'
-      : 'You reach yard!'
-    : out
-      ? 'Fare too short'
-      : 'Come with your two long hands';
-  $('ph1').textContent = out ? 'Boarding pass' : 'Barrel slip';
+  $('eh').textContent = w ? 'You gone a foreign!' : 'Fare too short';
+  $('ph1').textContent = 'Boarding pass';
   $('ph2').textContent = dateOf(S.day);
-  $('miss').textContent = w ? (out ? 'Gone!' : 'Reach!') : out ? 'No fare' : 'Empty';
+  $('miss').textContent = w ? 'Gone!' : 'No fare';
   $('miss').classList.toggle('ok', !!w);
   const box = $('fly');
-  if (out) {
-    box.className = 'fly';
-    const A = el('span', null, 'd'),
-      Z = el('span', null, 'd r');
-    A.append(from, el('span', a.split(' ')[0] === 'Sangster' ? 'Montego Bay' : 'Kingston'));
-    const to = w;
-    Z.append(to ? CODES[to[1]] : from, el('span', to ? to[1] : 'Still a yard'));
-    box.replaceChildren(A);
-    box.insertAdjacentHTML(
-      'beforeend',
-      '<svg viewBox="0 0 54 30" aria-hidden="true"><path d="M2 17l6-1 5 4 11-1-8-15h5l14 14 12-1q6 1 6 3t-6 3H13Z" fill="#dd2035"/></svg>',
-    );
-    box.append(Z);
-  } else {
-    box.className = 'one';
-    box.replaceChildren(el('div', w ? w[1] : 'Empty barrel', 'd'));
-  }
+  const A = el('span', null, 'd'),
+    Z = el('span', null, 'd r');
+  A.append(from, el('span', a.split(' ')[0] === 'Sangster' ? 'Montego Bay' : 'Kingston'));
+  const to = w;
+  Z.append(to ? CODES[to[1]] : from, el('span', to ? to[1] : 'Still a yard'));
+  box.replaceChildren(A);
+  box.insertAdjacentHTML(
+    'beforeend',
+    '<svg viewBox="0 0 54 30" aria-hidden="true"><path d="M2 17l6-1 5 4 11-1-8-15h5l14 14 12-1q6 1 6 3t-6 3H13Z" fill="#dd2035"/></svg>',
+  );
+  box.append(Z);
   $('facts').replaceChildren(
     ...[
       ['Fares', money(S.total)],
@@ -1182,8 +1156,7 @@ function result() {
 function postcard() {
   const main = c,
     cvs = document.createElement('canvas'),
-    w = prize(),
-    out = S.dir === 'out';
+    w = prize();
   cvs.width = 1080;
   cvs.height = 1350;
   const x = cvs.getContext('2d');
@@ -1218,23 +1191,8 @@ function postcard() {
       x.fillText(l, X + 40, 139, 70);
       box(X, 110, 80, 4, '#0b0c0e');
     });
-    text(
-      w ? (out ? 'Mi gone a foreign!' : 'Mi reach yard!') : out ? 'Mi still a yard' : 'Two long hands',
-      290,
-      88,
-      '#fff',
-    );
-    text(
-      w
-        ? out
-          ? `All the way to ${w[1]}`
-          : `With ${w[1].toLowerCase().replace(' tv', ' TV')}`
-        : 'Fare too short today',
-      356,
-      44,
-      '#ffe7a0',
-      'Outfit',
-    );
+    text(w ? 'Mi gone a foreign!' : 'Mi still a yard', 290, 88, '#fff');
+    text(w ? `All the way to ${w[1]}` : 'Fare too short today', 356, 44, '#ffe7a0', 'Outfit');
     Array.from({ length: 8 }, (_, i) => S.log[i]?.[0]?.[1] ?? 0).forEach((r, i) => {
       const X = 150 + (i % 4) * 200,
         Y = 400 + Math.floor(i / 4) * 200;
@@ -1264,7 +1222,7 @@ function postcard() {
 function share() {
   const w = prize(),
     sq = ['⬜', ...FRUIT.slice(1).map((x) => x.emoji)];
-  return `Run Di Fare, ${dateOf(S.day)} 🚕\n${w ? (S.dir === 'out' ? 'Gone a foreign: ' : 'Brought home: ') + w[1] : S.dir === 'out' ? 'Still a yard' : 'Two long hands'}\n${Array.from({ length: 8 }, (_, i) => sq[Math.max(0, ...(S.log[i] || []).map((k) => k[1]))]).join('')}\n${money(S.total)} in fares${S.log.flat().some((k) => k[2]) ? ' (some under review)' : ''}\nHow far yuh reach?\nhttps://${SITE}`;
+  return `Run Di Fare, ${dateOf(S.day)} 🚕\n${w ? 'Gone a foreign: ' + w[1] : 'Still a yard'}\n${Array.from({ length: 8 }, (_, i) => sq[Math.max(0, ...(S.log[i] || []).map((k) => k[1]))]).join('')}\n${money(S.total)} in fares${S.log.flat().some((k) => k[2]) ? ' (some under review)' : ''}\nHow far yuh reach?\nhttps://${SITE}`;
 }
 
 $('lv').innerHTML = [1, 2, 3, 4]
@@ -1295,14 +1253,6 @@ $('sp').onpointerdown = (e) => {
   type(' ');
 };
 if (touch.matches) $('ans').inputMode = 'none';
-$('dir').onclick = (e) => {
-  const b = e.target.closest('button');
-  if (b) {
-    S.dir = b.dataset.d;
-    save('dir', S.dir);
-    draw();
-  }
-};
 let then = false;
 /* Start today's run, pick it up where it stopped, or show how it went. */
 function today8() {
@@ -1387,7 +1337,7 @@ $('b-home').onclick = $('b-out').onclick = () =>
     busy = 0;
     board = [];
     heads = 0;
-    S = { view: 'home', dir: S.dir };
+    S = { view: 'home' };
     plane = 0;
     draw();
   });

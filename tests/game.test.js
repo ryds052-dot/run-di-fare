@@ -169,5 +169,5 @@ test('the sheet script counts repeats once, blocks formulas, and serves only rev
 
 test('routes have eight stops and every prize can be won', () => {
   for (const r of ROUTES) assert.equal(r.stops.length, STOPS);
-  for (const t of Object.values(TIERS)) assert.ok(t[0][0] <= STOPS * PAY[4]);
+  assert.ok(TIERS[0][0] <= STOPS * PAY[4]);
 });

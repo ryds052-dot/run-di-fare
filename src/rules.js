@@ -29,22 +29,13 @@ export const ROUTES = [
     ],
   },
 ];
-export const TIERS = {
-  out: [
-    [22000, 'London'],
-    [17000, 'Toronto'],
-    [12000, 'New York'],
-    [8000, 'Miami'],
-    [4000, 'Grand Cayman'],
-  ],
-  in: [
-    [22000, 'Two barrels and a TV'],
-    [17000, 'Two full barrels'],
-    [12000, 'One full barrel'],
-    [8000, 'A heavy suitcase'],
-    [4000, 'A tin of cookies'],
-  ],
-};
+export const TIERS = [
+  [22000, 'London'],
+  [17000, 'Toronto'],
+  [12000, 'New York'],
+  [8000, 'Miami'],
+  [4000, 'Grand Cayman'],
+];
 export const CODES = { London: 'LHR', Toronto: 'YYZ', 'New York': 'JFK', Miami: 'MIA', 'Grand Cayman': 'GCM' };
 export const MARK = [
   ['light', 'market', 'church', 'church', 'falls', 'statue', 'bar', 'tower'],

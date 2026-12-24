@@ -1,6 +1,6 @@
 # Run Di Fare
 
-A Jamaican trivia road trip. You drive a route taxi through eight stops to the airport. At each stop you get one question, 30 seconds and one answer. The rarer the right answer, the more people pile in and the bigger the fare. Fares buy your ticket abroad or, coming home, fill the barrel.
+A Jamaican trivia road trip. You drive a route taxi through eight stops to the airport. At each stop you get one question, 30 seconds and one answer. The rarer the right answer, the more people pile in and the bigger the fare. Fares buy your ticket abroad.
 
 Everyone gets the same 8 questions each day, one play per day. A new 8 arrives at midnight in Jamaica.
 
