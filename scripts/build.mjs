@@ -12,7 +12,10 @@ for (const f of ['config', 'match', 'questions', 'cloud', 'rules', 'daily', 'aud
   js += (await read(`src/${f}.js`)).replace(/^import[\s\S]*?;$/gm, '').replace(/^export /gm, '') + '\n';
 
 const html = (await read('index.html'))
-  .replace(/^\s*<(?:link rel="(?:icon|apple-touch-icon|manifest)"|meta\s+property="og:image")[\s\S]*?>\n/gm, '')
+  .replace(
+    /^\s*<(?:link rel="(?:icon|apple-touch-icon|manifest)"|meta\s+(?:property="og:(?:image|url)[^"]*"|name="twitter:card"))[\s\S]*?>\n/gm,
+    '',
+  )
   .replace(/<link rel="stylesheet" href="styles.css"\s*\/?>/, () => `<style>\n${css}</style>`)
   .replace(/<script type="module" src="src\/game.js"><\/script>/, () => `<script type="module">\n${js}</script>`);
 if (/src="src\/|href="styles/.test(html)) throw new Error('something was not inlined');

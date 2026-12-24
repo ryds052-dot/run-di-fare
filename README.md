@@ -24,7 +24,7 @@ Vercel: import the repo and deploy. It runs `npm run build` and serves the `publ
 
 Any other static host works too: run `npm run build` and upload `public`.
 
-Once it has an address, change `og:image` in `index.html` to the full URL so WhatsApp can show the preview picture.
+If the address changes from run-di-fare.vercel.app, update `og:image` and `og:url` in `index.html`.
 
 ## Add or change questions
 
