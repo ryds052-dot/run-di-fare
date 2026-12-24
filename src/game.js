@@ -879,8 +879,8 @@ function openBook(fresh) {
   $('kp').textContent = inking
     ? 'Tap di page and stamp it.'
     : got
-      ? `${got} of 5 places${days > 1 ? `, ${days} days in a row` : ''}.`
-      : 'Reach a place and yuh get the stamp. The bigger yuh fares, the farther yuh fly.';
+      ? `${got} of 5 places${days > 1 ? `, ${days} days in a row` : ''}. Saved on this device.`
+      : 'Reach a place and yuh get the stamp. No login needed, yuh stamps save on this phone or computer.';
   $('ks').hidden = !inking;
   $('ks').className = '';
   if (inking) $('ks').innerHTML = stampSvg(city, dateOf(S.day).toUpperCase());
@@ -1307,7 +1307,7 @@ function result() {
       return li;
     }),
   );
-  $('cm').hidden = true;
+  makePic();
   const low = TIERS[TIERS.length - 1],
     next = [...TIERS].reverse().find((i) => i[0] > S.total);
   $('nxt').replaceChildren(
@@ -1580,43 +1580,49 @@ $('f').onsubmit = (e) => {
   e.preventDefault();
   answer($('ans').value);
 };
-const copyResult = async () => {
-  const t = share();
-  let m = 'Copied. Paste it in the group chat.';
-  try {
-    await navigator.clipboard.writeText(t);
-  } catch {
-    m = t;
-  }
-  $('cm').textContent = m;
-  $('cm').hidden = false;
-};
-$('b-copy').onclick = async () => {
-  if (!touch.matches || !navigator.share) return copyResult();
-  try {
-    await navigator.share({ text: share() });
-  } catch (e) {
-    if (e.name !== 'AbortError') copyResult();
-  }
-};
+/* One share: the picture and the words go together. The picture is made ahead of time, because phones
+   only open the share menu straight after a tap. */
 let pic = null;
-$('b-pic').onclick = async () => {
+async function makePic() {
+  const run = S;
+  pic = null;
   await document.fonts?.ready;
+  if (S !== run) return;
   const card = postcard();
   $('pic').src = card.toDataURL('image/png');
-  $('pic').alt = share();
+  $('pic').alt = `Your result: ${prize()?.[1] ?? 'still a yard'}, ${money(S.total)} in fares`;
+  $('b-save').href = $('pic').src;
+  card.toBlob((b) => {
+    if (S === run && b) pic = new File([b], 'run-di-fare.png', { type: 'image/png' });
+  }, 'image/png');
+}
+const openPic = () => {
+  $('pm').textContent = '';
   $('pics').showModal();
   $('pics').scrollTop = 0;
-  card.toBlob((b) => {
-    pic = b && new File([b], 'run-di-fare.png', { type: 'image/png' });
-    let can = false;
-    try {
-      can = !!pic && navigator.canShare?.({ files: [pic] });
-    } catch {}
-    $('b-ps').hidden = !can;
-  }, 'image/png');
 };
-$('b-ps').onclick = () => navigator.share({ files: [pic] }).catch(() => {});
+$('b-share').onclick = async () => {
+  const text = share(),
+    all = { files: [pic], text };
+  let can = false;
+  try {
+    can = !!pic && touch.matches && !!navigator.canShare?.(all);
+  } catch {}
+  if (!can) return openPic();
+  try {
+    await navigator.share(all);
+  } catch (e) {
+    if (e.name !== 'AbortError') openPic();
+  }
+};
+$('b-words').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(share());
+    $('pm').textContent = 'Copied. Paste it with the picture.';
+  } catch {
+    $('pm').textContent = share();
+  }
+};
 $('b-px').onclick = () => $('pics').close();
 setInterval(() => {
   const n = performance.now(),

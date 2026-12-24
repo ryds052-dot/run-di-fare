@@ -18,10 +18,10 @@
       property="og:description"
       content="Name the answer nobody else will say. A Jamaican trivia road trip in a route taxi."
     />
-    <meta property="og:image" content="https://yaad-road.vercel.app/assets/og.png" />
+    <meta property="og:image" content="https://run-di-fare.vercel.app/assets/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:url" content="https://yaad-road.vercel.app/" />
+    <meta property="og:url" content="https://run-di-fare.vercel.app/" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="favicon.ico" sizes="48x48" />
@@ -141,13 +141,11 @@
       </div>
       <p id="nxt"></p>
       <div class="acts">
-        <button type="button" class="btn red" id="b-copy">Share result</button
-        ><button type="button" class="btn" id="b-pic">Get picture for Status</button
+        <button type="button" class="btn red" id="b-share">Share mi result</button
         ><button type="button" class="btn wht" id="b-book2">Mi passport</button
         ><button type="button" class="btn wht" id="b-home">Home</button
         ><button type="button" class="btn wht" id="b-sug2">Add a question</button>
       </div>
-      <p id="cm" role="status" hidden></p>
       <form id="mail" class="card" hidden>
         <h3>Get a heads up</h3>
         <label for="em">Email<input id="em" type="email" maxlength="120" required autocomplete="email" /></label>
@@ -206,11 +204,13 @@
       <button type="button" class="btn" id="b-kx"></button>
     </dialog>
     <dialog id="pics" aria-labelledby="ph">
-      <h2 id="ph">Your picture</h2>
+      <h2 id="ph">Share yuh result</h2>
       <img id="pic" alt="" />
-      <p>Press and hold the picture to save it, then post it on your Status.</p>
-      <button type="button" class="btn red" id="b-ps" hidden>Share picture</button>
+      <p>On a phone, press and hold the picture to save it.</p>
+      <a class="btn red" id="b-save" download="run-di-fare.png">Save picture</a>
+      <button type="button" class="btn" id="b-words">Copy words and link</button>
       <button type="button" class="btn wht" id="b-px">Close</button>
+      <p id="pm" role="status"></p>
     </dialog>
     <dialog id="sug" aria-labelledby="sh">
       <h2 id="sh">Add a question</h2>

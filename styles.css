@@ -1024,14 +1024,6 @@ h2,
   min-height: 58px;
   font-size: 19px;
 }
-#cm {
-  background: var(--ink);
-  color: #fff;
-  border-radius: var(--r);
-  padding: 10px 14px;
-  white-space: pre-line;
-  margin-bottom: 16px;
-}
 .card {
   background: #fff;
   border-radius: 20px;
@@ -1415,9 +1407,6 @@ dialog .btn {
 .stub .code {
   width: 100%;
 }
-#b-pic {
-  grid-column: 1/-1;
-}
 
 /* the flight: every fare moves the plane, and rarer answers move it farther */
 .fl {
@@ -1718,4 +1707,23 @@ dialog .btn {
     padding-top: 18px;
     font-size: 12px;
   }
+}
+
+#b-save {
+  display: grid;
+  place-content: center;
+  color: #fff;
+  text-decoration: none;
+}
+#pics .btn + .btn {
+  margin-top: 10px;
+}
+#pics #pm {
+  margin: 10px 0 0;
+  text-align: center;
+  font-weight: 600;
+  white-space: pre-line;
+}
+#pics #pm:empty {
+  display: none;
 }

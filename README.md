@@ -24,7 +24,7 @@ Vercel: import the repo and deploy. It runs `npm run build` and serves the `publ
 
 Any other static host works too: run `npm run build` and upload `public`.
 
-If the address changes from yaad-road.vercel.app, update `SITE` in `src/config.js`, and `og:image` and `og:url` in `index.html`.
+If the address changes from run-di-fare.vercel.app, update `SITE` in `src/config.js`, and `og:image` and `og:url` in `index.html`.
 
 ## Add or change questions
 
