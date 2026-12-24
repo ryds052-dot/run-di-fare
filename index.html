@@ -142,7 +142,8 @@
       </div>
       <p id="nxt"></p>
       <div class="acts">
-        <button type="button" class="btn red" id="b-copy">Copy result to share</button
+        <button type="button" class="btn red" id="b-copy">Share result</button
+        ><button type="button" class="btn" id="b-pic">Get picture for Status</button
         ><button type="button" class="btn wht" id="b-home">Home</button
         ><button type="button" class="btn wht" id="b-sug2">Add a question</button>
       </div>
@@ -165,6 +166,7 @@
       </div>
     </section>
     <div id="stamp" aria-hidden="true">
+      <div id="st0"></div>
       <div class="d" id="st1"></div>
       <div class="d" id="st2"></div>
     </div>
@@ -175,22 +177,24 @@
       <ol>
         <li><b>Don't say the obvious one.</b> Name a right answer that hardly anybody else would think of.</li>
         <li>
-          Say the question is “Name a fruit”.
-          <div class="pay">
-            <span style="background: var(--yel)"><b>$500</b>Mango</span
-            ><span style="background: #bfe9ff"><b>$1,000</b>Naseberry</span
-            ><span style="background: var(--grn); color: #fff"><b>$2,000</b>Tamarind</span
-            ><span style="background: var(--red); color: #fff"><b>$3,500</b>Hog plum</span>
-          </div>
+          Each right answer loads a fruit on the roof. The rarer your answer, the better the fruit.
+          <div class="pay" id="lv"></div>
         </li>
         <li>
-          The rarer it is, the more people pile into the taxi. You get <b>one answer and 30 seconds</b> at each of 8
-          stops, then the taxi drives off.
+          Say the question is “Name a river in Jamaica”. Dunn's River gets a June plum. Cabarita gets a breadfruit.
         </li>
+        <li>You get <b>one answer and 30 seconds</b> at each of 8 stops, then the taxi drives off.</li>
         <li>Spelling don't have to be perfect. The game autocorrects small mistakes.</li>
         <li>Your fares buy the ticket, as far as London. Coming home, they fill the barrel.</li>
       </ol>
       <button type="button" class="btn" id="b-ok">Mi ready</button>
+    </dialog>
+    <dialog id="pics" aria-labelledby="ph">
+      <h2 id="ph">Your picture</h2>
+      <img id="pic" alt="" />
+      <p>Press and hold the picture to save it, then post it on your Status.</p>
+      <button type="button" class="btn red" id="b-ps" hidden>Share picture</button>
+      <button type="button" class="btn wht" id="b-px">Close</button>
     </dialog>
     <dialog id="sug" aria-labelledby="sh">
       <h2 id="sh">Add a question</h2>

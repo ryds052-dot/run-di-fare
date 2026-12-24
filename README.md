@@ -37,6 +37,7 @@ Edit `src/questions.js`. Each question is a prompt and four groups of answers, o
 - Commas separate answers. `|` adds other accepted spellings; the first one is shown.
 - Capitals, accents, punctuation and small typos are already forgiven.
 - Keep the total a multiple of 8.
+- The groups are the four fares: June plum ($500), Guinep ($1,000), Julie mango ($2,000) and Breadfruit ($3,500). They're drawn in `src/fruit.js`.
 - Run `npm test`. It catches missing tiers and one spelling pointing to two answers. It can't tell whether an answer is true.
 
 Adding, removing or reordering questions changes today's set too, so publish changes just after midnight in Jamaica.

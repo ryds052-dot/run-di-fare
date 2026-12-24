@@ -8,7 +8,7 @@ for (const [whole, file] of css.matchAll(/url\(["']?(assets\/[^"')]+)["']?\)/g))
   css = css.replaceAll(whole, `url(data:font/woff2;base64,${await read(file, 'base64')})`);
 
 let js = '';
-for (const f of ['config', 'match', 'questions', 'cloud', 'rules', 'daily', 'audio', 'art', 'game'])
+for (const f of ['config', 'match', 'questions', 'cloud', 'rules', 'daily', 'audio', 'fruit', 'art', 'game'])
   js += (await read(`src/${f}.js`)).replace(/^import[\s\S]*?;$/gm, '').replace(/^export /gm, '') + '\n';
 
 const html = (await read('index.html'))

@@ -3,6 +3,7 @@ import { match } from './match.js';
 import { pickDaily, dayNumber, untilNext, isoDay } from './daily.js';
 import { CONFIG } from './config.js';
 import { online, send, apply, fetchLive } from './cloud.js';
+import { FRUIT, fruitSvg } from './fruit.js';
 import { PAY, SECS, ROUTES, TIERS, CODES, MARK } from './rules.js';
 import { sound, hush, wake, tone, horn, ding, buzz, thud, whoosh, tap, clink } from './audio.js';
 import {
@@ -104,6 +105,7 @@ let vt = 1,
   ray = 0,
   zoom = 0,
   cheer = 0,
+  drop = 0,
   nope = 0,
   gone = 0,
   cold = 0,
@@ -170,6 +172,21 @@ function size() {
 }
 let pt = 0,
   vel = 0;
+/* What's on the roof: one fruit for each right answer so far. The newest one drops in. */
+function load8(ms) {
+  if (S.view === 'home')
+    return [
+      [1, 0],
+      [2, 0],
+      [3, 0],
+      [4, 0],
+    ];
+  const at = S.log.map((l, i) => [l[0]?.[1] ?? 0, i]).filter((x) => x[0]);
+  return at.map(([r, i]) => {
+    const k = drop && i === S.n && !still.matches ? clamp((ms - drop) / 560, 0, 1) : 1;
+    return [r, k < 0.7 ? 150 * (1 - (k / 0.7) ** 2) : 12 * Math.sin(((k - 0.7) / 0.3) * Math.PI)];
+  });
+}
 function frame(real) {
   requestAnimationFrame(frame);
   const rd = clamp((real - pt) / 1000, 0, 0.1);
@@ -447,7 +464,15 @@ function frame(real) {
   }
   at(carX + offX, B - (14 + 97) * u, u * 0.8, () => {
     c.translate(0, 14);
-    taxi(t, cam / 17, bo, T, S.view === 'play' ? heads : S.view === 'home' ? 3 : 0, S.view === 'play' ? S.n * 3 : 2);
+    taxi(
+      t,
+      cam / 17,
+      bo,
+      T,
+      S.view === 'play' ? heads : S.view === 'home' ? 3 : 0,
+      S.view === 'play' ? S.n * 3 : 2,
+      load8(ms),
+    );
   });
   if (sp > 300) {
     c.globalAlpha = 0.35;
@@ -668,6 +693,14 @@ const HINT = [
   'Which one would people forget?',
   'Rarer answer, fuller taxi.',
 ];
+/* What the passengers say, by level. */
+const REACT = [
+  [],
+  ['Everybody and dem granny say that!', 'That one easy, man.', 'Yuh can do better than that!'],
+  ['Alright, not bad.', 'Yuh a warm up.', 'Yuh know a little thing.'],
+  ['Yuh a gwaan good!', 'Hear di big brain!', 'Yes man, yuh sharp!'],
+  ['A weh yuh get that from?!', 'Yuh tun up!', 'Big up yuhself! Nobody say that!'],
+];
 let reviewed = null;
 const ready = fetchLive(isoDay(today())).then((x) => {
   reviewed = x ?? load('live', null);
@@ -840,12 +873,13 @@ function pickup(name, rare, pend, typed) {
   for (let i = 0; i < rare; i++) board.push({ n: S.n, i, s: t + 120 + i * 170 });
   streak = rare >= 3 ? streak + 1 : 0;
   l.push(pend ? [name, rare, 1] : [name, rare]);
+  drop = vt + 150;
   S.took[S.n] = Math.round(SECS - S.left);
   S.near = null;
   delete S.miss[S.n];
   S.msg = pend
     ? `${name} is under review. Hop in for ${money(PAY[1])}.`
-    : `${typed ? 'Autocorrected to ' : ''}${name}${typed ? ',' : ''} pays ${money(PAY[rare])}. ${['', 'One passenger', 'Two people squeeze in', 'Three people pile in', 'Full taxi'][rare]}!`;
+    : `${typed ? 'Autocorrected to ' : ''}${name}${typed ? ',' : ''} pays ${money(PAY[rare])}. ${REACT[rare][S.n % REACT[rare].length]}`;
   ding(rare);
   cd = rare > 1 ? 900 : 750;
   coins([0, 4, 8, 15, 28][rare]);
@@ -859,8 +893,9 @@ function pickup(name, rare, pend, typed) {
     thud(0.5);
     navigator.vibrate?.([30, 40, 60]);
   }
-  $('st1').textContent = pend ? 'Noted!' : ['', 'Obvious!', 'Decent!', 'Rare!', 'Genius!'][rare];
-  $('st1').style.color = ['', '#fff', '#9fe0ff', '#5fe39a', '#ffcf1a'][rare];
+  $('st0').innerHTML = pend ? '' : fruitSvg(rare);
+  $('st1').textContent = pend ? 'Noted!' : FRUIT[rare].name + '!';
+  $('st1').style.color = ['', '#fff', '#c9f08a', '#ffb347', '#ffcf1a'][rare];
   $('st2').textContent = streak > 1 ? streak + ' in a row!' : '';
   const s = $('stamp');
   s.classList.toggle('big', rare === 4 && !pend);
@@ -1009,8 +1044,11 @@ function draw(pop) {
     }
     const got = l[0]?.[1];
     $('seats').className = got ? 'got' : '';
-    $('seats').innerHTML = ['Obvious', 'Decent', 'Rare', 'Genius']
-      .map((w, i) => `<div class="r${i + 1}${got === i + 1 ? ' hit' : ''}">${w}<b>${money(PAY[i + 1])}</b></div>`)
+    $('seats').innerHTML = [1, 2, 3, 4]
+      .map(
+        (r) =>
+          `<div class="r${r}${got === r ? ' hit' : ''}"><b>${fruitSvg(r)}${money(PAY[r])}</b>${FRUIT[r].name}</div>`,
+      )
       .join('');
     const t = sum(),
       up = [...TIERS[S.dir]].reverse(),
@@ -1085,7 +1123,7 @@ function result() {
     ...[
       ['Fares', money(S.total)],
       ['Passengers', f.reduce((a, k) => a + k[1], 0)],
-      ['Genius', f.filter((k) => k[1] === 4).length],
+      ['Breadfruit', f.filter((k) => k[1] === 4).length],
       ['Answered', f.length + '/8'],
     ].map(([k, x]) => {
       const d = el('div', k);
@@ -1094,10 +1132,10 @@ function result() {
     }),
   );
   const top = Array.from({ length: 8 }, (_, i) => Math.max(0, ...(S.log[i] || []).map((k) => k[1])));
-  $('sq').innerHTML = top.map((r, i) => `<i class="r${r}" style="--i:${i}"></i>`).join('');
+  $('sq').innerHTML = top.map((r, i) => `<i class="r${r}" style="--i:${i}">${r ? fruitSvg(r) : ''}</i>`).join('');
   $('sq').setAttribute(
     'aria-label',
-    'Best answer at each stop: ' + top.map((r) => ['none', 'obvious', 'decent', 'rare', 'genius'][r]).join(', '),
+    'Your load, stop by stop: ' + top.map((r) => (r ? FRUIT[r].name : 'nothing')).join(', '),
   );
   document.querySelector('.pass').style.setProperty('--hole', '#363d58');
   $('log').replaceChildren(
@@ -1130,19 +1168,105 @@ function result() {
         .filter((k) => k.r === 4 && !g.some((z) => z[0] === k.n))
         .slice(0, 3)
         .map((k) => k.n);
-      if (m.length) li.append(el('em', 'Genius answers: ' + m.join(', ')));
+      if (m.length) li.append(el('em', 'Breadfruit answers: ' + m.join(', ')));
       return li;
     }),
   );
   $('cm').hidden = true;
   $('nxt').textContent = `8 new questions in ${wait()}`;
 }
+/* A tall picture of the result for WhatsApp Status and Instagram. It never shows the answers. */
+function postcard() {
+  const main = c,
+    cvs = document.createElement('canvas'),
+    w = prize(),
+    out = S.dir === 'out';
+  cvs.width = 1080;
+  cvs.height = 1350;
+  const x = cvs.getContext('2d');
+  const text = (s, y, px, col, font = '"Bowlby One"', max = 960) => {
+    x.font = `${font === 'Outfit' ? 800 : 400} ${px}px ${font},sans-serif`;
+    x.textAlign = 'center';
+    x.fillStyle = col;
+    x.fillText(s, 540, y, max);
+  };
+  useContext(x);
+  try {
+    const g = x.createLinearGradient(0, 0, 0, 1000);
+    g.addColorStop(0, '#10205a');
+    g.addColorStop(0.5, '#b0466f');
+    g.addColorStop(1, '#ffb35c');
+    box(0, 0, 1080, 1350, g);
+    cir(880, 760, 120, '#ffe7a0');
+    pa('M0 960Q160 800 340 880T700 830 1080 900V1100H0z', '#7a3c63');
+    pa('M0 1010Q240 900 480 970T1080 950V1100H0z', '#275a4c');
+    at(985, 1090, 2.6, () => palm(0));
+    at(95, 1090, 2.2, () => palm(0));
+    box(0, 1086, 1080, 264, '#454b5a');
+    box(0, 1086, 1080, 14, '#d9cdb4');
+    [...'RUN DI FARE'].forEach((l, i) => {
+      if (l === ' ') return;
+      const X = 68 + i * 86;
+      rr(X, 56, 80, 112, 14, '#0b0c0e');
+      rr(X + 3, 59, 74, 51, 10, '#25282d');
+      x.font = '400 74px "Bowlby One",sans-serif';
+      x.textAlign = 'center';
+      x.fillStyle = i > 6 ? '#ffce05' : '#fff';
+      x.fillText(l, X + 40, 139, 70);
+      box(X, 110, 80, 4, '#0b0c0e');
+    });
+    text(
+      w ? (out ? 'Mi gone a foreign!' : 'Mi reach yard!') : out ? 'Mi still a yard' : 'Two long hands',
+      290,
+      88,
+      '#fff',
+    );
+    text(
+      w
+        ? out
+          ? `All the way to ${w[1]}`
+          : `With ${w[1].toLowerCase().replace(' tv', ' TV')}`
+        : 'Fare too short today',
+      356,
+      44,
+      '#ffe7a0',
+      'Outfit',
+    );
+    Array.from({ length: 8 }, (_, i) => S.log[i]?.[0]?.[1] ?? 0).forEach((r, i) => {
+      const X = 150 + (i % 4) * 200,
+        Y = 400 + Math.floor(i / 4) * 200;
+      rr(X, Y, 180, 180, 28, r ? '#fff' : '#ffffff40');
+      if (r) at(X + 18, Y + 18, 3, () => FRUIT[r].art.forEach(([d, f]) => pa(d, f)));
+    });
+    text(`${money(S.total)} in fares`, 868, 56, '#fff');
+    at(330, 1000, 1.4, () =>
+      taxi(
+        0,
+        0,
+        0,
+        0.4,
+        4,
+        2,
+        S.log.filter((l) => l[0]).map((l) => [l[0][1], 0]),
+      ),
+    );
+    box(0, 1190, 1080, 160, '#ffcf1a');
+    text('How far yuh reach?', 1262, 62, '#0d1b2a');
+    text('run-di-fare.vercel.app', 1318, 38, '#0d1b2a', 'Outfit');
+  } finally {
+    useContext(main);
+  }
+  return cvs;
+}
 function share() {
   const w = prize(),
-    sq = ['⬜', '🟨', '🟦', '🟩', '🟥'];
-  return `Run Di Fare, ${dateOf(S.day)} 🚕\n${w ? (S.dir === 'out' ? 'Gone a foreign: ' : 'Brought home: ') + w[1] : S.dir === 'out' ? 'Still a yard' : 'Two long hands'}\n${Array.from({ length: 8 }, (_, i) => sq[Math.max(0, ...(S.log[i] || []).map((k) => k[1]))]).join('')}\n${money(S.total)} in fares${S.log.flat().some((k) => k[2]) ? ' (some under review)' : ''}`;
+    sq = ['⬜', ...FRUIT.slice(1).map((x) => x.emoji)];
+  return `Run Di Fare, ${dateOf(S.day)} 🚕\n${w ? (S.dir === 'out' ? 'Gone a foreign: ' : 'Brought home: ') + w[1] : S.dir === 'out' ? 'Still a yard' : 'Two long hands'}\n${Array.from({ length: 8 }, (_, i) => sq[Math.max(0, ...(S.log[i] || []).map((k) => k[1]))]).join('')}\n${money(S.total)} in fares${S.log.flat().some((k) => k[2]) ? ' (some under review)' : ''}\nHow far yuh reach?\nhttps://run-di-fare.vercel.app`;
 }
 
+$('lv').innerHTML = [1, 2, 3, 4]
+  .map((r) => `<span class="r${r}">${fruitSvg(r)}<b>${money(PAY[r])}</b>${FRUIT[r].name}</span>`)
+  .join('');
 $('keys').innerHTML = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']
   .map(
     (r, i) =>
@@ -1197,6 +1321,7 @@ $('b-day').onclick = () => {
   if (load('seen', 0) || todaysRun()) return ready.then(() => wipe(today8));
   then = true;
   $('how').showModal();
+  $('how').scrollTop = 0;
 };
 $('no').onclick = () => {
   if (busy || !S.miss[S.n]) return;
@@ -1266,6 +1391,7 @@ $('b-home').onclick = $('b-out').onclick = () =>
 $('b-how').onclick = () => {
   then = false;
   $('how').showModal();
+  $('how').scrollTop = 0;
 };
 $('b-ok').onclick = () => {
   save('seen', 1);
@@ -1320,7 +1446,7 @@ $('f').onsubmit = (e) => {
   e.preventDefault();
   answer($('ans').value);
 };
-$('b-copy').onclick = async () => {
+const copyResult = async () => {
   const t = share();
   let m = 'Copied. Paste it in the group chat.';
   try {
@@ -1331,6 +1457,33 @@ $('b-copy').onclick = async () => {
   $('cm').textContent = m;
   $('cm').hidden = false;
 };
+$('b-copy').onclick = async () => {
+  if (!touch.matches || !navigator.share) return copyResult();
+  try {
+    await navigator.share({ text: share() });
+  } catch (e) {
+    if (e.name !== 'AbortError') copyResult();
+  }
+};
+let pic = null;
+$('b-pic').onclick = async () => {
+  await document.fonts?.ready;
+  const card = postcard();
+  $('pic').src = card.toDataURL('image/png');
+  $('pic').alt = share();
+  $('pics').showModal();
+  $('pics').scrollTop = 0;
+  card.toBlob((b) => {
+    pic = b && new File([b], 'run-di-fare.png', { type: 'image/png' });
+    let can = false;
+    try {
+      can = !!pic && navigator.canShare?.({ files: [pic] });
+    } catch {}
+    $('b-ps').hidden = !can;
+  }, 'image/png');
+};
+$('b-ps').onclick = () => navigator.share({ files: [pic] }).catch(() => {});
+$('b-px').onclick = () => $('pics').close();
 setInterval(() => {
   const n = performance.now(),
     d = (n - last) / 1000;

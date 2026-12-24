@@ -1,4 +1,5 @@
 // Everything drawn: sky colours, landmarks, people and the taxi. Shapes stand on y = 0.
+import { FRUIT } from './fruit.js';
 export let c;
 export const useContext = (x) => {
   c = x;
@@ -317,7 +318,19 @@ export function person(f, t, walk, wave) {
   c.restore();
 }
 const DOORS = [86, 64, 148, 126];
-export function taxi(t, spin, bounce, n, k, off) {
+/* The roof rack: five fruits along the bottom, three on top. Each is [level, how far above its place]. */
+function rack(load) {
+  ln('M60 8V-13M186 10V-13', '#5c6b77', 4);
+  load.forEach(([r, up], i) => {
+    const x = i < 5 ? 75 + i * 24 : 99 + (i - 5) * 24,
+      y = (i < 5 ? -26 : -46) - up;
+    if (r) at(x - 14, y - 14, 0.6, () => FRUIT[r].art.forEach(([d, f]) => pa(d, f)));
+  });
+  rr(54, -21, 138, 5, 2, '#a8743c');
+  rr(54, -14, 138, 6, 2, '#c08a4a');
+  for (const x of [56, 121, 184]) rr(x, -25, 6, 17, 2, '#8a5a2b');
+}
+export function taxi(t, spin, bounce, n, k, off, load) {
   el2(150, 122, 146, 8, '#0004');
   if (n > 0.62) {
     const g = c.createLinearGradient(288, 0, 520, 0);
@@ -363,6 +376,7 @@ export function taxi(t, spin, bounce, n, k, off) {
   box(12, 54, 8, 18, '#dd2035');
   rr(280, 86, 16, 10, 2, '#dd2035');
   rr(8, 92, 14, 9, 3, '#5c6b77');
+  rack(load);
   rr(94, -9, 66, 16, 5, '#dd2035');
   c.fillStyle = '#fff';
   c.font = '400 11.500px "Bowlby One",Arial';

@@ -1,6 +1,5 @@
 // Fares, routes, prizes and which questions come up when.
-export const PAY = [0, 500, 1000, 2000, 3500],
-  WORD = ['', 'Everybody say that', 'Decent', 'Rare one', 'Genius'];
+export const PAY = [0, 500, 1000, 2000, 3500];
 export const SECS = 30;
 export const ROUTES = [
   {
