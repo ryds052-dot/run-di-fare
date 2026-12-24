@@ -47,11 +47,6 @@
       a {
         color: #a01022;
       }
-      .now {
-        background: #e8f4ec;
-        border-radius: 14px;
-        padding: 14px 18px;
-      }
     </style>
   </head>
   <body>
@@ -64,10 +59,6 @@
         You can play Run Di Fare without an account and without giving us your name. We don't show ads, and we don't
         sell or rent anyone's information.
       </p>
-      <p class="now" id="now">
-        <b>Right now, the game doesn't send us anything.</b> Everything stays on your device unless you choose to
-        message us yourself. The rest of this page explains what happens when sending is switched on.
-      </p>
 
       <h2>What stays on your device</h2>
       <p>
@@ -75,7 +66,7 @@
         We can't see these. Clear the site's data in your browser to remove them.
       </p>
 
-      <h2>What we collect when sending is on</h2>
+      <h2>What we collect</h2>
       <ul>
         <li>
           <b>Game totals.</b> When you finish, we add your score and your accepted answers to running totals, so we can
@@ -131,14 +122,12 @@
       </p>
 
       <h2>Contact us</h2>
-      <p id="contact">Our contact details will be added here before sending is switched on.</p>
+      <p id="contact">
+        Email <a href="mailto:iriewebstudios@iriewebstudios.com">iriewebstudios@iriewebstudios.com</a>.
+      </p>
 
       <h2>Changes</h2>
       <p>If we change what we collect, we'll update this page and the date at the top.</p>
     </main>
-    <script type="module">
-      import { CONFIG } from './src/config.js';
-      if (CONFIG.API) document.getElementById('now').remove();
-    </script>
   </body>
 </html>
