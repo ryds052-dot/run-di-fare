@@ -2,7 +2,7 @@
 import { match } from './match.js';
 import { pickDaily, dayNumber, untilNext, isoDay } from './daily.js';
 import { CONFIG } from './config.js';
-import { online, send, apply, fetchLive } from './cloud.js';
+import { online, send, apply, fetchLive, fetchBoard } from './cloud.js';
 import { FRUIT, fruitSvg } from './fruit.js';
 import { stampSvg, drawStamp, tally } from './passport.js';
 import { PAY, SECS, ROUTES, TIERS, CODES, MARK } from './rules.js';
@@ -856,6 +856,90 @@ function finish() {
     }
   }, 1660);
 }
+/* ---------- leaderboard ---------- */
+/* Only answers the game accepted count here, because anybody can send a wrong one for review. */
+const boardScore = (run) => run.log.flat().reduce((t, i) => t + (i[2] ? 0 : PAY[i[1]]), 0);
+/* A random key for this device, so one player gets one line a day. */
+const boardId = () => {
+  let id = load('id', '');
+  if (!id) {
+    id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (n) => n.toString(16).padStart(2, '0')).join('');
+    save('id', id);
+  }
+  return id;
+};
+const myLine = () => {
+  const m = load('board', null);
+  return m?.day === today() ? m : null;
+};
+const line = (n, name, score, mine) => {
+  const li = el('li', null, mine ? 'me' : '');
+  li.append(el('i', String(n)), el('span', name), el('b', money(score)));
+  if (mine) li.append(el('span', ' (you)', 'vh'));
+  return li;
+};
+let asked = 0;
+async function showBoard() {
+  const turn = ++asked,
+    run = todaysRun(),
+    done = run?.view === 'end',
+    score = done ? boardScore(run) : 0,
+    mine = myLine();
+  $('lh').textContent = `Top drivers, ${solid(dateOf(today()))}`;
+  $('lf').hidden = !done || !score || !!mine;
+  $('ln').value ||= load('name', '');
+  $('lw').textContent = !done
+    ? "Finish today's route to put yuh name up."
+    : !score
+      ? 'Yuh need a fare to get on the board. Try again tomorrow.'
+      : mine
+        ? ''
+        : `Yuh made ${money(score)}.${score < run.total ? " Answers under review don't count here." : ''}`;
+  $('ll').replaceChildren();
+  $('ly').textContent = 'Loading…';
+  if (!$('top').open) $('top').showModal();
+  const b = await fetchBoard(isoDay(today()));
+  if (turn !== asked) return;
+  $('ly').textContent = !b
+    ? "Can't reach the leaderboard. Check yuh connection and try again."
+    : b.top.length
+      ? ''
+      : 'Nobody up here yet.';
+  if (!b) return;
+  // Equal scores share a place.
+  const place = (s) => b.scores.filter((x) => x > s).length + 1;
+  $('ll').replaceChildren(...b.top.map((t) => line(place(t.s), t.n, t.s, t.n === mine?.name)));
+  if (mine && b.top.length && !b.top.some((t) => t.n === mine.name) && b.scores.includes(mine.score))
+    $('ll').append(line(place(mine.score), mine.name, mine.score, true));
+}
+$('b-top').onclick = $('b-top2').onclick = showBoard;
+$('b-lx').onclick = () => $('top').close();
+$('lf').onsubmit = async (e) => {
+  e.preventDefault();
+  const run = todaysRun(),
+    name = $('ln').value.replace(/’/g, "'").replace(/\s+/g, ' ').trim();
+  if (run?.view !== 'end') return showBoard();
+  const day = run.day,
+    score = boardScore(run);
+  $('lb').disabled = true;
+  $('lw').textContent = 'Sending…';
+  const r = await send({ type: 'board', day: isoDay(day), name, total: score, id: boardId() });
+  $('lb').disabled = false;
+  if (!r?.ok) {
+    $('lw').textContent =
+      r?.why === 'name'
+        ? "Can't use that name. Try another, with 2 to 16 letters or numbers."
+        : r?.why === 'taken'
+          ? 'Somebody have that name today. Try another.'
+          : "That didn't go through. Try again.";
+    return;
+  }
+  save('name', name);
+  save('board', { day, name, score });
+  $('b-lx').focus();
+  showBoard();
+};
+if (!online) $('b-top').hidden = $('b-top2').hidden = true;
 /* ---------- passport ---------- */
 const record = () => {
   const book = load('pass', {});
@@ -870,7 +954,7 @@ const reveal = (ms) => {
   }, ms);
 };
 let inking = false;
-const solid = (city) => city.replace(' ', '\u00a0');
+const solid = (s) => s.replace(' ', '\u00a0');
 function openBook(fresh) {
   const book = load('pass', {}),
     city = book[today()],

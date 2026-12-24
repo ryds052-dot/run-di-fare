@@ -125,11 +125,21 @@ test('the sheet script counts repeats once, blocks formulas, and serves only rev
       setValues: (v) =>
         v.forEach((line, r) => line.forEach((x, c) => ((sheet(name)[row - 1 + r] ??= [])[col - 1 + c] = x))),
       setValue: (x) => ((sheet(name)[row - 1] ??= [])[col - 1] = x),
+      setNumberFormat() {},
     }),
+    getMaxRows: () => 1000,
+    setFrozenRows() {},
+    deleteRows: (at, n) => sheet(name).splice(at - 1, n),
   });
-  const store = new Map();
+  const store = new Map(),
+    now = Date.now() - 60000;
   const ctx = vm.createContext({
-    SpreadsheetApp: { openById: () => ({ getSheetByName: tab }) },
+    SpreadsheetApp: {
+      openById: () => ({
+        getSheetByName: (n) => (n === 'Leaderboard' && !tabs[n] ? null : tab(n)),
+        insertSheet: tab,
+      }),
+    },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     CacheService: {
       getScriptCache: () => ({
@@ -139,7 +149,7 @@ test('the sheet script counts repeats once, blocks formulas, and serves only rev
       }),
     },
     ContentService: { createTextOutput: (s) => ({ setMimeType: () => JSON.parse(s) }), MimeType: { JSON: 1 } },
-    Utilities: { formatDate: () => '2026-12-24' },
+    Utilities: { formatDate: (d) => new Date(Date.UTC(2026, 11, 24) + (d - now)).toISOString().slice(0, 10) },
   });
   vm.runInContext(await readFile(new URL('../backend/Code.gs', import.meta.url), 'utf8'), ctx);
   const post = (body) => ctx.doPost({ postData: { contents: JSON.stringify(body) } });
@@ -165,6 +175,68 @@ test('the sheet script counts repeats once, blocks formulas, and serves only rev
   assert.equal(tabs['Answer counts'][1][3], 2);
   assert.equal(post({ type: 'email', email: 'a@b.co', agreed: true }).ok, false, 'email sign-up is off by default');
   assert.equal(post({ type: 'junk' }).ok, false);
+
+  const day = '2026-12-24',
+    join = (name, total, id, on = day) => post({ type: 'board', day: on, name, total, id: id.padEnd(16, '0') }),
+    board = () => JSON.parse(JSON.stringify(ctx.doGet({ parameter: { day, board: '1' } })));
+  assert.deepEqual(board(), { top: [], scores: [] });
+  tabs['Leaderboard'].push(['2026-12-01', 'Old', 500, 'x'], ['2026-12-23', 'Yesterday', 500, 'y']);
+  assert.equal(join('Miss Ivy', 9000, 'a').ok, true);
+  assert.ok(!tabs['Leaderboard'].some((r) => r[1] === 'Old'), 'old days are deleted');
+  assert.ok(tabs['Leaderboard'].some((r) => r[1] === 'Yesterday'));
+  assert.equal(join('Taxi Don', 12000, 'b').ok, true);
+  assert.equal(join('Again', 28000, 'a').ok, true, 'a repeat is accepted but changes nothing');
+  assert.equal(join('miss  IVY', 500, 'c').why, 'taken');
+  for (const total of [0, 28500, 750, 'x']) assert.equal(join('Cheat', total, 'd').ok, false);
+  assert.equal(join('Late', 500, 'e', '2026-12-20').ok, false);
+  assert.deepEqual(board(), {
+    top: [
+      { n: 'Taxi Don', s: 12000 },
+      { n: 'Miss Ivy', s: 9000 },
+    ],
+    scores: [12000, 9000],
+  });
+  tabs['Leaderboard'].find((r) => r[1] === 'Taxi Don')[4] = 'x';
+  store.clear();
+  assert.deepEqual(board().scores, [9000], 'hidden names are left out');
+
+  const ok = (n) => ctx.name_(n) !== '';
+  for (const n of [
+    'Hancock',
+    'Dickson',
+    'Cassandra',
+    'Niger Star',
+    'Nigel',
+    "D'Angelo",
+    'José',
+    'Bumblebee',
+    'Ras Tafari',
+    'Usain 876',
+    'Hoodlum',
+    'Essex Hall',
+    'Claudette',
+  ])
+    assert.ok(ok(n), `${n} should be allowed`);
+  for (const n of [
+    'fuuuck',
+    'F u c k',
+    'sh1t',
+    'Bumboclaat',
+    'b0mbocl4at',
+    'raas',
+    'Rasss',
+    'big batty',
+    'n1gga',
+    'x',
+    '<b>hi</b>',
+    '=SUM',
+    'go.to',
+    '8761234567',
+    'call 8765551',
+    'way too long a name here',
+    'фuck',
+  ])
+    assert.ok(!ok(n), `${n} should be blocked`);
   assert.equal(ctx.doPost({ postData: { contents: 'not json' } }).ok, false);
 });
 

@@ -39,3 +39,10 @@ export function apply(live) {
 }
 export const fetchLive = (day) =>
   online ? request(`${CONFIG.API}?day=${day}`, null, 3000).catch(() => null) : Promise.resolve(null);
+/** Today's leaderboard as { top: [{ n, s }], scores }, best first, or null if it can't be reached. */
+export const fetchBoard = (day) =>
+  online
+    ? request(`${CONFIG.API}?day=${day}&board=1`, null, 9000)
+        .then((b) => (Array.isArray(b?.top) && Array.isArray(b.scores) ? b : null))
+        .catch(() => null)
+    : Promise.resolve(null);

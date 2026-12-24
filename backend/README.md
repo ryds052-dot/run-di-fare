@@ -15,6 +15,14 @@
 
 After changing `Code.gs`, use **Deploy > Manage deployments > Edit > New version** so the address stays the same.
 
+## Leaderboard
+
+The script makes a "Leaderboard" tab the first time it's needed. To take a name off, type anything in its **Hide** column. It's gone within a minute.
+
+Bad words are blocked by the two lists near the top of `Code.gs`. Add to them any time, then deploy a new version. Entries are deleted after about a week.
+
+Scores are worked out on the player's own device, so a determined person can fake one. Don't give prizes from this board.
+
 ## Email sign-up
 
 Off by default. Before turning it on, register with Jamaica's Office of the Information Commissioner, then set `EMAILS` in `src/config.js` and `EMAILS_ON` in `Code.gs` to `true` and deploy a new version.

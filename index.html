@@ -86,7 +86,8 @@
             <button type="button" class="btn wht" id="b-how">How to play</button
             ><button type="button" class="btn wht" id="b-sug">Add a question</button
             ><button type="button" class="btn wht" id="b-book">Mi passport</button
-            ><button type="button" class="btn wht" id="b-snd"></button>
+            ><button type="button" class="btn wht" id="b-snd"></button
+            ><button type="button" class="btn wht" id="b-top">Leaderboard</button>
           </div>
         </div>
         <p id="best"></p>
@@ -143,6 +144,7 @@
       <p id="nxt"></p>
       <div class="acts">
         <button type="button" class="btn red" id="b-share">Share mi result</button
+        ><button type="button" class="btn wht" id="b-top2">Leaderboard</button
         ><button type="button" class="btn wht" id="b-book2">Mi passport</button
         ><button type="button" class="btn wht" id="b-home">Home</button
         ><button type="button" class="btn wht" id="b-sug2">Add a question</button>
@@ -203,6 +205,22 @@
       <p id="kp" role="status"></p>
       <ul id="kg"></ul>
       <button type="button" class="btn" id="b-kx"></button>
+    </dialog>
+    <dialog id="top" aria-labelledby="lh">
+      <h2 id="lh"></h2>
+      <p id="lw" role="status"></p>
+      <form id="lf">
+        <label for="ln"
+          >Name on the board<input id="ln" minlength="2" maxlength="16" required autocomplete="off"
+        /></label>
+        <button class="btn red" id="lb">Put mi name up</button>
+        <p class="fine">
+          Everybody can see it, so use a nickname. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a>
+        </p>
+      </form>
+      <p id="ly" role="status"></p>
+      <ol id="ll"></ol>
+      <button type="button" class="btn wht" id="b-lx">Close</button>
     </dialog>
     <dialog id="pics" aria-labelledby="ph">
       <h2 id="ph">Share yuh result</h2>

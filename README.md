@@ -67,7 +67,7 @@ The one-play limit is kept in the player's browser, so clearing site data resets
 ## Not built yet
 
 - **Real rarity.** Tiers are estimates. Counting real answers needs a server.
-- **Shared leaderboard.**
+- **Cheat-proof leaderboard.** Scores come from the player's device, so don't give prizes from the board.
 - **Fact check.** Some answers have been checked against sources, but the full list needs a review by people who know the topics.
 
 Fonts are Bowlby One and Outfit, under the SIL Open Font License (see `assets/fonts`).
