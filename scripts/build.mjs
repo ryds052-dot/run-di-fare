@@ -11,6 +11,9 @@ let js = '';
 for (const f of ['config', 'match', 'questions', 'cloud', 'rules', 'daily', 'audio', 'fruit', 'art', 'game'])
   js += (await read(`src/${f}.js`)).replace(/^import[\s\S]*?;$/gm, '').replace(/^export /gm, '') + '\n';
 
+// The single file can't reach the Sheet from where it's hosted, so it saves suggestions to send by WhatsApp.
+js = js.replace(/API:\s*'https:[^']*'/, "API: ''");
+
 const html = (await read('index.html'))
   .replace(
     /^\s*<(?:link rel="(?:icon|apple-touch-icon|manifest)"|meta\s+(?:property="og:(?:image|url)[^"]*"|name="twitter:card"))[\s\S]*?>\n/gm,
