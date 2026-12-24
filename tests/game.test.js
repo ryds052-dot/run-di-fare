@@ -131,6 +131,9 @@ test('the sheet script counts repeats once, blocks formulas, and serves only rev
     setFrozenRows() {},
     deleteRows: (at, n) => sheet(name).splice(at - 1, n),
   });
+  const props = {},
+    mail = [];
+  let mailDown = false;
   const store = new Map(),
     now = Date.now() - 60000;
   const ctx = vm.createContext({
@@ -140,6 +143,19 @@ test('the sheet script counts repeats once, blocks formulas, and serves only rev
         insertSheet: tab,
       }),
     },
+    PropertiesService: {
+      getScriptProperties: () => ({
+        getProperty: (k) => props[k] ?? null,
+        setProperty: (k, v) => (props[k] = v),
+      }),
+    },
+    MailApp: {
+      sendEmail(m) {
+        if (mailDown) throw new Error('down');
+        mail.push(m);
+      },
+    },
+    console: { error() {} },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     CacheService: {
       getScriptCache: () => ({
@@ -175,6 +191,21 @@ test('the sheet script counts repeats once, blocks formulas, and serves only rev
   assert.equal(tabs['Answer counts'][1][3], 2);
   assert.equal(post({ type: 'email', email: 'a@b.co', agreed: true }).ok, false, 'email sign-up is off by default');
   assert.equal(post({ type: 'junk' }).ok, false);
+
+  assert.equal(mail.length, 0, 'no emails until ALERT_TO is set');
+  props.ALERT_TO = 'a@example.com,b@example.com';
+  const idea = { type: 'question', q: 'Name a bridge', l: 'Flat Bridge, see http://bad.example/x' };
+  assert.deepEqual({ ...post(idea) }, { ok: true, status: 'New' });
+  post(idea);
+  assert.equal(mail.length, 1, 'a repeat is not emailed');
+  assert.match(mail[0].body, /Name a bridge/);
+  assert.doesNotMatch(mail[0].body, /http:\/\/bad|bad\.example/);
+  mailDown = true;
+  assert.equal(post({ ...same, a: 'Number Eleven' }).ok, true, 'saved even when the email fails');
+  mailDown = false;
+  for (let i = 0; i < 60; i++) post({ ...same, a: `mango ${i}` });
+  assert.ok(mail.length <= 40);
+  assert.match(mail.at(-1).body, /last email for today/);
 
   const day = '2026-12-24',
     join = (name, total, id, on = day) => post({ type: 'board', day: on, name, total, id: id.padEnd(16, '0') }),

@@ -82,6 +82,7 @@ function busy_() {
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
+  let result, alert;
   try {
     const raw = e.postData.contents;
     if (raw.length > 20000) return reply_({ ok: false });
@@ -90,12 +91,56 @@ function doPost(e) {
     if (!save) return reply_({ ok: false });
     lock.waitLock(8000);
     if (busy_()) return reply_({ ok: false });
-    return reply_(save(body));
+    result = save(body);
+    if (result.isNew) alert = alert_(body);
+    delete result.isNew;
   } catch (err) {
-    return reply_({ ok: false });
+    result = result || { ok: false };
   } finally {
     lock.releaseLock();
   }
+  // Sent after the lock is let go, so other players don't wait. The suggestion is already saved if this fails.
+  if (alert) {
+    try {
+      MailApp.sendEmail(alert);
+    } catch (err) {
+      console.error('Suggestion email failed: ' + err);
+    }
+  }
+  return reply_(result);
+}
+
+// Emails each new suggestion to the addresses in the script property ALERT_TO (Project Settings > Script properties).
+// Keep the addresses there, not here, because this code is public.
+const ALERTS_A_DAY = 40; // stops spam from filling the inbox and using up Google's daily email allowance
+function alert_(b) {
+  const props = PropertiesService.getScriptProperties(), to = props.getProperty('ALERT_TO');
+  if (!to) return null;
+  const [day, count] = (props.getProperty('ALERTS_SENT') || '').split('|');
+  const n = (day === today_() ? Number(count) : 0) + 1;
+  if (n > ALERTS_A_DAY) return null;
+  props.setProperty('ALERTS_SENT', today_() + '|' + n);
+  // A space after each dot and colon stops a typed web address from becoming a link.
+  const safe = (s, max) => plain_(text_(s, max)).replace(/([.:])(?=\S)/g, '$1 ');
+  const isAnswer = b.type === 'answer';
+  return {
+    to,
+    name: 'Run Di Fare',
+    subject: isAnswer ? 'Run Di Fare: new answer suggested' : 'Run Di Fare: new question suggested',
+    body:
+      (isAnswer
+        ? 'Suggested answer: ' + safe(b.a, 80) + '\nQuestion: ' + safe(b.q, 160)
+        : 'Suggested question: ' + safe(b.q, 160) + '\nTheir answers: ' + safe(b.l, 700)) +
+      '\n\nA player typed this, and nobody has checked it yet. The daily review will look at it.' +
+      (n === ALERTS_A_DAY ? "\n\nThat's the last email for today. Any more will be in the sheet." : '') +
+      '\n\nhttps://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit',
+  };
+}
+// Run this once from the editor to allow sending and check that the email arrives.
+function testAlert() {
+  const to = PropertiesService.getScriptProperties().getProperty('ALERT_TO');
+  if (!to) throw new Error('Add ALERT_TO in Project Settings > Script properties first.');
+  MailApp.sendEmail({ to, name: 'Run Di Fare', subject: 'Run Di Fare: test', body: 'Suggestion emails are working.' });
 }
 
 function saveAnswer_(b) {
@@ -112,7 +157,7 @@ function saveAnswer_(b) {
   }
   if (rows.length >= MAX_ROWS) return { ok: false };
   sheet.getRange(rows.length + 2, 1, 1, 11).setValues([[question, answer, 1, today_(), today_(), 'New', '', '', '', '', key]]);
-  return { ok: true, status: 'New' };
+  return { ok: true, status: 'New', isNew: true };
 }
 
 function saveQuestion_(b) {
@@ -126,7 +171,7 @@ function saveQuestion_(b) {
   }
   if (rows.length >= MAX_ROWS) return { ok: false };
   sheet.getRange(rows.length + 2, 1, 1, 13).setValues([[question, answers, 1, today_(), 'New', '', '', '', '', '', '', '', key]]);
-  return { ok: true, status: 'New' };
+  return { ok: true, status: 'New', isNew: true };
 }
 
 // Runs are added to totals. No record of the individual player or run is kept.

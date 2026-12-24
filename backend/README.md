@@ -15,6 +15,14 @@
 
 After changing `Code.gs`, use **Deploy > Manage deployments > Edit > New version** so the address stays the same.
 
+## Emails about new suggestions
+
+1. In Apps Script, open **Project Settings > Script properties** and add `ALERT_TO`. The value is one or more email addresses with commas between them. Keep them out of the code, which is public.
+2. Back in the editor, pick `testAlert` next to **Run**, click **Run** and allow the permission. A test email should arrive.
+3. Deploy a new version.
+
+Each new suggestion is emailed straight away, up to 40 a day. Repeats aren't emailed. To stop the emails, delete `ALERT_TO`.
+
 ## Leaderboard
 
 The script makes a "Leaderboard" tab the first time it's needed. To take a name off, type anything in its **Hide** column. It's gone within a minute.
