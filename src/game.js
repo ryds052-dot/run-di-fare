@@ -592,15 +592,52 @@ function opening(ms) {
     shake(0.35);
   });
   on(1, 1.15, () => root.classList.add('g1'));
-  for (let i = 0; i < 5; i++)
-    on(2 + i, 1.4 + i * 0.125, () => {
-      shake(i === 4 ? 0.6 : 0.25);
-      kick(i === 4 ? 200 : 70);
-      thud(i === 4 ? 0.5 : 0.3);
-    });
-  on(7, 2.25, () => root.classList.add('g2'));
-  on(8, 3.2, endCold);
+  on(2, 1.4, () => {
+    shake(0.6);
+    kick(200);
+    thud(0.5);
+    TILES.forEach((tile, i) => flip(tile, 4 + i * 2, i));
+  });
+  on(3, 2.25, () => root.classList.add('g2'));
+  on(4, 3.3, endCold);
 }
+/* The title is a departure board: tiles run through letters, then land on the right one. */
+const TILES = [...document.querySelectorAll('#title .tile')];
+const home = TILES.map((tile) => tile.querySelector('use').getAttribute('transform'));
+function flip(tile, steps, i) {
+  if (still.matches || tile.dataset.busy) return;
+  tile.dataset.busy = 1;
+  const use = tile.querySelector('use'),
+    flap = tile.querySelector('.flap'),
+    [, y, sy] = home[i].match(/ (-?[\d.]+)\) scale\([\d.]+ ([\d.]+)/);
+  let n = 0;
+  const step = () => {
+    const last = ++n >= steps || S.view !== 'home';
+    const l = last ? tile.dataset.l : 'RUNDFAE'[Math.floor(Math.random() * 7)];
+    use.setAttribute('href', `#g${l}`);
+    use.setAttribute('transform', last ? home[i] : `translate(${tile.dataset.c - 85} ${y}) scale(1.7 ${sy})`);
+    tile.classList.remove('blank');
+    flap.animate(
+      [
+        { opacity: 1, transform: 'scaleY(1)' },
+        { opacity: 1, transform: 'scaleY(0)' },
+      ],
+      {
+        duration: 70,
+        easing: 'ease-in',
+      },
+    );
+    tap();
+    if (last) delete tile.dataset.busy;
+    else setTimeout(step, 75);
+  };
+  step();
+}
+setInterval(() => {
+  if (S.view !== 'home' || cold || document.hidden) return;
+  const i = Math.floor(Math.random() * TILES.length);
+  flip(TILES[i], 5, i);
+}, 4500);
 function endCold() {
   if (!cold) return;
   cold = 0;

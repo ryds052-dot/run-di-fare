@@ -147,7 +147,7 @@ h2,
   line-height: 0;
 }
 #title h1 svg {
-  width: min(84vw, 47vh, 540px);
+  width: min(88vw, 52vh, 600px);
   overflow: visible;
 }
 #title p {
@@ -179,13 +179,13 @@ h2,
   transform-box: fill-box;
   transform-origin: 50% 100%;
 }
-#title .bit:not(:first-of-type) {
-  animation: sway 2.8s calc(var(--i) * -0.35s) ease-in-out infinite;
+#title .flap {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
 }
-@keyframes sway {
-  50% {
-    transform: translateY(-4%) rotate(1.2deg);
-  }
+.cold:not(.g2) #title .tile.blank use {
+  opacity: 0;
 }
 .cold #title .bit,
 .cold #tag,
@@ -1277,7 +1277,7 @@ dialog .btn {
     padding-top: 14px;
   }
   #title h1 svg {
-    width: min(84vw, 36vh);
+    width: min(84vw, 40vh);
   }
   #title p {
     font-size: 14px;
