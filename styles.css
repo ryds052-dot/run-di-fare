@@ -756,6 +756,7 @@ h2,
 .last .btn {
   flex: 1.7;
 }
+#nk,
 #sp {
   display: none;
   flex: 1;
@@ -770,6 +771,7 @@ h2,
 }
 @media (pointer: coarse) {
   #keys,
+  #nk,
   #sp {
     display: flex;
     align-items: center;
@@ -1726,4 +1728,9 @@ dialog .btn {
 }
 #pics #pm:empty {
   display: none;
+}
+
+#nk {
+  flex: 0 0 62px;
+  padding: 0;
 }

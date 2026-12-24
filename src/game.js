@@ -763,6 +763,7 @@ function begin() {
 }
 let streak = 0;
 const arrive = () => {
+  numbers(false);
   shake(0.22);
   kick(90);
   tone(180, 0, 0.14, 'sine', 0.2);
@@ -1413,6 +1414,21 @@ $('keys').innerHTML = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']
       `<div>${[...r].map((k) => `<button type="button" tabindex="-1" data-k="${k}">${k}</button>`).join('')}${i === 2 ? '<button type="button" class="bk" tabindex="-1" data-k="back"><svg width="24" height="18" viewBox="0 0 24 18"><path d="M8 1h14v16H8L1 9zM12 6l6 6M18 6l-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>' : ''}</div>`,
   )
   .join('');
+/* The 123 key swaps the top row for numbers, so "4x100" can be typed without switching back and forth. */
+const TOP = [...$('keys').firstElementChild.children];
+let nums = false;
+function numbers(on) {
+  nums = on;
+  TOP.forEach((b, i) => (b.textContent = b.dataset.k = (on ? '1234567890' : 'qwertyuiop')[i]));
+  $('nk').textContent = on ? 'ABC' : '123';
+}
+$('nk').onpointerdown = (e) => {
+  e.preventDefault();
+  if ($('ans').disabled) return;
+  numbers(!nums);
+  navigator.vibrate?.(6);
+  tap();
+};
 const type = (k) => {
   const a = $('ans');
   if (a.disabled) return;
