@@ -287,14 +287,302 @@ const RAW = [
     "Tia Maria,Rum cream|sangsters rum cream|sangsters,June plum juice|june plum,Cucumber juice,Tamarind drink|tamarind juice,Mannish water,Catherine's Peak|catherines peak,Myers's Rum|myers rum|myers,Charley's|charleys jb,Stone's Ginger Wine|stones|ginger wine,Red Label Wine|red label",
     'Front end lifter,Strong back|strongback,Smith and Cross|smith & cross,Hampden Estate|hampden,Monymusk,Worthy Park|rum bar rum|rum bar',
   ],
+  [
+    'Name a national symbol or emblem of Jamaica',
+    'The flag|flag|jamaican flag,Ackee,Doctor bird|hummingbird',
+    'Coat of arms,National anthem|anthem,Blue mahoe|mahoe',
+    'Lignum vitae,National pledge|pledge',
+    'National motto|motto|out of many one people,National song|school song|national school song',
+  ],
+  [
+    'Name someone who has played for the Reggae Boyz',
+    'Leon Bailey|bailey,Michail Antonio|antonio,Theodore Whitmore|whitmore|tappa,Andre Blake|blake,Ricardo Gardner|bibi gardner|gardner',
+    'Ricardo Fuller|fuller,Deon Burton|burton,Bobby Decordova-Reid|bobby reid|decordova reid,Demarai Gray|demarai gray,Ethan Pinnock|pinnock,Wes Morgan,Walter Boyd|blacka pearl,Ian Goodison|goodison,Luton Shelton|shelton,Robbie Earle|earle,Shamar Nicholson,Darren Mattocks,Ravel Morrison',
+    'Paul Hall,Marlon King,Donovan Ricketts,Tyrone Marshall,Fitzroy Simpson,Frank Sinclair,Omar Cummings,Jermaine Taylor,Kemar Lawrence,Je-Vaughn Watson|jevaughn watson,Damion Lowe,Adrian Mariappa|mariappa,Garath McCleary|mccleary,Giles Barnes,Khari Stephenson,Jermaine Johnson,Cory Burke,Junior Flemmings',
+    'Warren Barrett|boopie barrett,Peter Cargill,Onandi Lowe,Linval Dixon,Durrent Brown,Andy Williams,Darryl Powell,Marcus Gayle,Stephen Malcolm|shorty malcolm,Aaron Lawrence,Lindy Delapenha|delapenha,Allan Cole|skill cole|allan skill cole',
+  ],
+  [
+    'Name a Jamaican man who sings reggae or lovers rock',
+    'Bob Marley,Peter Tosh|tosh,Jimmy Cliff,Dennis Brown,Gregory Isaacs,Beres Hammond|beres',
+    'Bunny Wailer,Freddie McGregor,Damian Marley|junior gong|jr gong,Ziggy Marley,Chronixx,Protoje,Tarrus Riley,Jah Cure,Garnett Silk|garnet silk,Barrington Levy,Maxi Priest,Burning Spear,Richie Spice,Luciano,Toots Hibbert|toots,Stephen Marley,Kabaka Pyramid,Romain Virgo,Christopher Martin,Half Pint',
+    'Ken Boothe,John Holt,Alton Ellis,Delroy Wilson,Cocoa Tea|coco tea,Sanchez,Johnny Osbourne,Horace Andy,Sugar Minott,Frankie Paul,Wayne Wonder,Richie Stephens,Glen Washington,Mikey Spice,Bushman,Lutan Fyah,Jah Mason,Everton Blender,Warrior King,George Nooks,Jesse Royal,Mortimer,Samory I,Iba Mahr,Leroy Sibbles,Pinchers,Tenor Saw',
+    'Jacob Miller,Desmond Dekker,Errol Dunkley,Eric Donaldson,Little John,Barry Brown,Junior Murvin,Max Romeo,Linval Thompson,Hugh Mundell,Junior Byles,Derrick Morgan,Slim Smith,Pat Kelly,Cornell Campbell,Tinga Stewart,Ernie Smith,Boris Gardiner,Nitty Gritty,Eddie Fitzroy,Leroy Smart,Derrick Harriott,Roland Burrell',
+  ],
+  [
+    'Name a Bob Marley song',
+    'One Love,No Woman No Cry,Three Little Birds|every little thing,Redemption Song|redemption,Is This Love,Buffalo Soldier,Could You Be Loved,Jamming',
+    'Exodus,Get Up Stand Up,I Shot the Sheriff,Stir It Up,Waiting in Vain,Turn Your Lights Down Low,War,Natural Mystic,Iron Lion Zion,Satisfy My Soul,Lively Up Yourself,Africa Unite,Sun Is Shining,Positive Vibration',
+    "Concrete Jungle,Burnin' and Lootin'|burning and looting,Zimbabwe,So Much Trouble in the World|so much trouble,Coming In from the Cold,Forever Loving Jah,Natty Dread,Kaya,Easy Skanking,Trenchtown Rock,Rastaman Chant,Small Axe,Who the Cap Fit,Rat Race,Crazy Baldhead,Punky Reggae Party,Slave Driver,Simmer Down,Guiltiness,The Heathen|heathen,Belly Full|them belly full,Johnny Was,Roots Rock Reggae,Real Situation,Bad Card",
+    "Duppy Conqueror,Top Rankin'|top ranking,Babylon System,Ride Natty Ride,Ambush in the Night,One Drop,Misty Morning,Running Away,Time Will Tell,Rebel Music|three o clock roadblock,Midnight Ravers,Kinky Reggae,Mr Brown,Talkin' Blues|talking blues,Night Shift,Cry to Me,Pimper's Paradise,Work,We and Dem,Zion Train,Hallelujah Time,Craven Choke Puppy,Screw Face,Jump Nyabinghi,Chant Down Babylon,Trench Town,Stiff Necked Fools,She's Gone,Crisis",
+  ],
+  [
+    'Name a hotel or resort in Jamaica, past or present',
+    'Sandals,RIU,Hilton|rose hall hilton,Pegasus|jamaica pegasus,Beaches',
+    'Iberostar,Half Moon,Hedonism|hedonism ii,Couples,Moon Palace,Royalton,Secrets,Courtleigh,Spanish Court,Holiday Inn,Hyatt|hyatt ziva,AC Marriott|ac hotel|marriott,Bahia Principe|grand bahia,Jewel,Grand Palladium|palladium,Melia Braco|melia,Round Hill,Princess|princess grand,Excellence,Terra Nova',
+    "Goldeneye,Strawberry Hill,Tryall Club|tryall,Jakes,The Cliff,Knutsford Court,Rockhouse,Franklyn D|franklyn d resort|fdr,The Caves|caves,Azul,Sunset at the Palms|sunset,Breezes,Altamont Court,Liguanea Club,Jamaica Inn,S Hotel,Trident,Doctor's Cave Beach Hotel,Zoetry,Ocean Coral Spring|ocean eden bay",
+    "Mocking Bird Hill,Goblin Hill,Mayfair,Mandeville Hotel,Astra,Tensing Pen,Milk River Hotel,Shaw Park,Hibiscus Lodge,Myrtle Bank,Sutton Place,Polkerris,Bluefields Bay,Great Huts,Frenchman's Cove,Kariba Kariba",
+  ],
+  [
+    'Name a town or district in St Ann',
+    "Ocho Rios|ochi,St Ann's Bay,Brown's Town,Runaway Bay",
+    'Discovery Bay,Claremont,Moneague,Nine Mile|nine miles,Mammee Bay,Steer Town,Alexandria',
+    'Priory,Lime Hall,Bamboo,Cave Valley,Exchange,Walkers Wood|walkerswood,Golden Grove,Great Pond,Sturge Town,Borobridge,Bensonton',
+    'Watt Town,Aboukir,Higgin Town,Gibraltar,Clarksonville,Pedro,Epworth,Blackstonedge,Charlton,Alva,Philadelphia,Lydford,Parry Town,Colegate,Inverness,Madras',
+  ],
+  [
+    'Name a town or district in Clarendon',
+    'May Pen,Chapelton,Lionel Town,Hayes',
+    'Frankfield,Spaldings|spalding,Kellits,Milk River,Rocky Point,Four Paths,Denbigh,Palmers Cross,Mocho',
+    'Crofts Hill,Toll Gate,Race Course,Osbourne Store,Mineral Heights,Sandy Bay,Rock River,Portland Cottage,Longville Park,Vere,Free Town,Bucknor,Monymusk,York Town,Trout Hall',
+    "Aenon Town,Smithville,Peckham,James Hill,Alley,Mitchell Town,Salt River,Pennants,Ritchies,Summerfield,Suttons,Morgan's Pass,Gravel Hill,Kemps Hill,Banks,Nine Turns,Brandon Hill,Johns Hall",
+  ],
+  [
+    'Name a town or community in St Catherine',
+    'Spanish Town,Portmore,Old Harbour,Linstead',
+    'Ewarton,Bog Walk,Greater Portmore,Gregory Park,Old Harbour Bay,Hellshire,Naggo Head,Waterford,Bridgeport,Central Village,Edgewater',
+    "Guy's Hill|guys hill,Glengoffe,Independence City,Ensom City,Angels,Passage Fort,Point Hill,Sligoville,Kitson Town,Lluidas Vale,Eltham Park,Willowdene,Caymanas,Cumberland,Braeton,Riversdale,Portsmouth,Garveymeade,Southboro",
+    'Troja,Harkers Hall,Treadways,Innswood,Worthy Park,Bois Content,Browns Hall,Mount Rosser,Harewood,Redwood,Berkshire,Ginger Ridge,Macca Tree,Planters Hall,Thompson Pen,Pear Tree Grove,Jubilee Town,Bellevue,Watermount',
+  ],
+  [
+    'Name a fish or seafood people eat in Jamaica',
+    'Snapper|red snapper,Lobster,Shrimp,Parrot fish|parrot,Saltfish|cod|codfish|salt fish,Sprat|sprats',
+    'King fish|kingfish,Conch,Mackerel,Tilapia,Crab,Salmon,Tuna,Jack|jack fish,Sardine|sardines,Doctor fish',
+    'Goat fish|goatfish,Grunt,Janga|crayfish,Lionfish,Barracuda|barra,Marlin,Octopus,Red herring|herring|smoked herring,Squid|calamari,Shark,Mullet,Dolphin fish|mahi mahi,Wahoo,Catfish|basa',
+    'Wenchman,Old wife|oldwife|trigger fish|turbit,Welshman,Hog fish|hogfish,Butter fish|butterfish,Yellowtail,Grouper,Whelks|whelk,Silk snapper,Bonito,Ballyhoo|ballahoo,Snook,Tarpon,Eel,Sea egg|sea urchin,Oyster|oysters,Porgy',
+  ],
+  [
+    "Name a vegetable you'd buy in a Jamaican market",
+    'Callaloo,Cabbage,Carrot|carrots,Tomato|tomatoes,Pumpkin,Lettuce',
+    'Cucumber,Cho cho|chocho|christophene,Okra,String beans|string bean|green beans,Pak choi|pak choy|bok choy|pop chow,Sweet pepper|bell pepper,Onion|onions,Corn,Scallion|escallion|skellion',
+    'Turnip,Broccoli,Cauliflower,Beetroot|beet,Celery,Gungo peas|gungo,Cassava,Sweet potato,Irish potato|potato,Garlic,Spinach',
+    'Garden egg|eggplant|aubergine,Susumba|gully bean,Radish,Zucchini,Squash,Kale,Leek,Bitter melon|cerasee,Indian kale,Mustard greens,Breadfruit',
+  ],
+  [
+    'Name a fast food or patty place in Jamaica, past or present',
+    'KFC|kentucky,Tastee,Juici Patties|juici|juicy patties|juici beef,Burger King|bk',
+    "Island Grill,Mother's|mothers,Popeyes,Wendy's|wendys,Pizza Hut,Domino's|dominos,Little Caesars|little caesar",
+    "Subway,Scotchies,Starbucks,Devon House Bakery|devon house,Cafe Blue,McDonald's|mcdonalds,Sugar and Spice|sugar & spice,Sweetwood Jerk|sweetwood,Pushpa's,Krispy Kreme,TGI Fridays|fridays,Usain Bolt's Tracks and Records|tracks and records",
+    "Bruce's Patties|bruces,Burger Palace,Chelsea Jerk Centre|chelsea,King Burger,Captain's Bakery|captains,Golden Krust,Yummy|yummy bakery,Pepperwood,Johnny Rockets,Marketplace,Moby Dick,Chicken Supreme,Cafe Dolce",
+  ],
+  [
+    'Name a bank or credit union in Jamaica, past or present',
+    'NCB|national commercial bank,Scotiabank|scotia|bank of nova scotia|bns,JN Bank|jn|jamaica national|jnbs',
+    'Sagicor|sagicor bank,CIBC|cibc firstcaribbean|first caribbean,JMMB|jmmb bank,First Global|fgb|first global bank,Bank of Jamaica|boj,Victoria Mutual|vmbs|vm|vm building society',
+    "RBC|royal bank,Citibank|citi,COK Sodality|cok,First Heritage|first heritage cooperative,Workers Bank,RBTT,Union Bank,EduCom|educom credit union,Jamaica Teachers' Association Credit Union|jta credit union,Community and Workers|cwj",
+    'Century National|century national bank,Eagle Commercial|eagle|eagle bank,Mutual Security|mutual security bank,Barclays,Citizens Bank|citizens,Island Victoria|island victoria bank,Trafalgar Commercial,Palisadoes,Gateway|gateway credit union,Lascelles,Churches Credit Union|churches',
+  ],
+  [
+    'Name a Jamaican newspaper, past or present',
+    'The Gleaner|gleaner|daily gleaner,The Observer|observer|jamaica observer,The Star|star',
+    'Western Mirror|mirror,Sunday Herald|jamaica herald|herald,X News|xnews',
+    "Children's Own|childrens own,Daily News|jamaica daily news,Track and Pools",
+    'Jamaica Record|record,Public Opinion,Jamaica Times,Falmouth Post',
+  ],
+  [
+    'Name a college or university in Jamaica',
+    'UWI|university of the west indies|uwi mona,UTech|utec|university of technology|cast,NCU|northern caribbean university|northern caribbean,Mico|mico university|mico teachers college',
+    "Shortwood|shortwood teachers college,Edna Manley|edna manley college,CMU|caribbean maritime university|cmi,EXED|excelsior community college,HEART|heart trust|heart nsta,G.C. Foster|gc foster,Church Teachers'|church teachers college,Sam Sharpe Teachers'|sam sharpe,UCC|university of the commonwealth caribbean",
+    'Montego Bay Community College|mobay community college|mbcc,Browns Town Community College|btcc,Knox Community College|knox,Portmore Community College|portmore,Moneague College|moneague,CASE|college of agriculture science and education,Bethlehem Moravian|bethlehem,Norman Manley Law School|law school,Stony Hill Academy|stony hill',
+    "International University of the Caribbean|iuc,Jamaica Theological Seminary|jts,VTDI|vocational training development institute,St Joseph's Teachers'|st josephs,Caribbean Graduate School of Theology|cgst,United Theological College|utc,Management Institute for National Development|mind,Passley Gardens,Ebony Park",
+  ],
+  [
+    'Name a way to greet somebody in patois',
+    'Wah gwaan|what a gwaan|wha gwaan|wagwan|whaa gwaan|wah a gwaan,Yow|yo,Big up|big up yuhself,Bless up|blessed,Respect',
+    'What a go on|wah a go on|wha a go on,Yush,Hail|hail up,How yuh do|how you do|how you doing,Mawnin|good morning|morning,Greetings,Weh yuh a seh|what you saying|weh yuh ah seh|wa yuh a seh|weh yaw seh,Evening|good evening|evenin',
+    "Wah happen|what happen|whappen|wappen|what happened,Howdy|howdi,Wah di pree|what's the pree|wah a di pree,Sup|waddup|whats up,Yes mi general|yes general|mi general,Blessings|blessed love|bless,Everything good|everything criss|everything nice|everyting criss",
+    'Guidance,Irie,Yuh good|you good,Love and light,Tan up|stan up,Hol it up,Walk good,Peace and love,Nuff love|nuff respect,Howdy do',
+  ],
+  [
+    'Name a duppy or creature from Jamaican folklore',
+    'Rolling calf,River mumma|river maid|mermaid|rivermaid,Anansi|anancy|brer anansi',
+    "Ol' Higue|old hige|old higue|ole hige,White Witch of Rose Hall|annie palmer|white witch,Duppy,Three-foot horse|three foot horse",
+    'Black heart man|blackheart man,Whooping boy,Coolie duppy|baby duppy,Headless horseman',
+    'Golden table,Lang Bubby Susan|long bubby susan,Brer Tukuma|tukuma',
+  ],
+  [
+    'Name a Jamaican author or poet',
+    'Louise Bennett|miss lou|louise bennett coverley,Claude McKay|mckay,Marlon James',
+    'Mutabaruka|muta,Olive Senior,Lorna Goodison,Linton Kwesi Johnson|lkj,Roger Mais,Andrew Salkey,Kei Miller,Nicole Dennis-Benn,Mervyn Morris,Marcus Garvey',
+    'Una Marson,Edward Baugh,Jean Binta Breeze|binta breeze,Oku Onuora,Mikey Smith|michael smith,Vic Reid|v s reid,Erna Brodber,Anthony Winkler,Colin Channer,Orlando Patterson,Staceyann Chin,Safiya Sinclair,Michael Thelwell,H.G. de Lisser|de lisser|hg de lisser,Yashika Graham,Tanya Shirley,Kwame Dawes',
+    'John Hearne,Sylvia Wynter,Ishion Hutchinson,Jason Allen-Paisant,Evan Jones,Tom Redcam|thomas macdermot,Dennis Scott,Margaret Cezair-Thompson,Velma Pollard,Pamela Mordecai,Michelle Cliff,Patricia Powell,Geoffrey Philp,Rachel Manley,A-dZiko Simba|adziko simba,Kerry Young,Ann-Margaret Lim',
+  ],
+  [
+    'Name a Jamaican actor or comedian',
+    'Oliver Samuels|oliver,Louise Bennett|miss lou,Ity and Fancy Cat|ity|fancy cat,Shebada|keith ramsay',
+    'Paul Campbell,Carl Bradshaw,Blakka Ellis|blakka|owen blakka ellis,Leonie Forbes,Volier Johnson|maffie,Deon Silvera,Glen Campbell|titus,Ranny Williams|mas ran,Audrey Reid,Johnny Daley|christopher johnny daley,Charles Hyatt,Jimmy Cliff,Majah Hype,Dahlia Harris',
+    'Teddy Price,Grace McGhie,Munair Zacca,Winston Stona,Tony Hendriks,Dufton Shepherd,Elva Ruddock,Maylynne Lowe,Leighton Spence,Garfield Reid|bad boy trevor|trevor,Sakina Deer,Ky-Mani Marley,Spragga Benz,Bella Blair,Trixx,Dutty Berry|russhaine berry,Prince Pine,Quite Perry',
+    'Lois Kelly Miller|lois kelly barrow,Marguerite Newland,Bim and Bam|bim & bam,Buddy Pouyatt,Terri Salmon,Karl Binger,Clive Anderson,Ruth Hoshing,Christopher Hutchinson,Andrea Wright,Marlon Brown,Peter Heslop',
+  ],
+  [
+    'Name a Jamaican TV show, past or present',
+    "Schools' Challenge Quiz|schools challenge|schools challenge quiz|scq,Royal Palm Estate|the blackburns of royal palm estate,Oliver at Large|oliver,Smile Jamaica,Rising Stars|digicel rising stars",
+    "Magnum Kings and Queens|magnum kings and queens of dancehall|kings and queens,Entertainment Report|er,Ity and Fancy Cat Show|ity and fancy cat,Lime Tree Lane,Ring Ding,Profile,All Angles,Religious Hardtalk,Mission Catwalk,Sunrise|cvm at sunrise,Prime Time News|tvj news,On Stage,Dancin' Dynamites|dancing dynamites",
+    "Hill an' Gully Ride|hill and gully ride,Impact,Traffic,Intense,Tastee Talent|tastee talent contest,Where It's At,Weekend Smile,Junior Schools' Challenge Quiz|junior schools challenge,Teen Scene|teen,Live at Seven,Daytime Live,Wealth Magazine",
+    "Titans,Pastor's Wives,Me and Mi Kru,Healthwatch|health watch,Creative Cooking,Susan Show|the susan show,Morning Time,Up Close,Innovators,Fi Wi Choice",
+  ],
+  [
+    'Name a festival or big event held in Jamaica, past or present',
+    'Reggae Sumfest|sumfest,Carnival|jamaica carnival|bacchanal,Champs|boys and girls champs,Reggae Sunsplash|sunsplash,Grand Gala|independence grand gala',
+    'Rebel Salute,Sting,Dream Weekend,Denbigh|denbigh agricultural show,Festival Queen|miss jamaica festival queen,Festival Song|festival song competition,Jazz and Blues|jamaica jazz and blues,Calabash|calabash literary festival,Sigma Run|sagicor sigma run,Grand Market,Miss Jamaica World|miss jamaica',
+    "Reggae Marathon,ATI,Accompong Maroon Festival|accompong festival|maroon festival,Trelawny Yam Festival|yam festival,Coffee Festival|blue mountain coffee festival,Restaurant Week,Portland Jerk Festival|boston jerk festival|jerk festival,East Fest|eastfest,Shaggy and Friends,Beach J'ouvert|j'ouvert|jouvert,Gibson McCook Relays|gibson relays,Kingston City Run,Smile Jamaica",
+    'Little Ochi Seafood Festival|seafood festival|little ochi,Kumina Festival,Ocho Rios Jazz Festival|ocho rios jazz,Misty Bliss,Hague Show|hague agricultural show,Montpelier Show|montpelier agricultural show,Bling Dawg Summer Jam,Curry Festival,Blue Marlin Tournament|port antonio marlin tournament|marlin tournament,Rum Festival|jamaica rum festival,Bob Marley Birthday Bash,Heroes Weekend',
+  ],
+  [
+    'Name a public holiday in Jamaica',
+    'Christmas Day|christmas,Independence Day|independence,Emancipation Day|emancipation',
+    "Good Friday,Heroes Day|national heroes day,New Year's Day|new years,Boxing Day",
+    'Easter Monday|easter,Labour Day|labor day',
+    'Ash Wednesday',
+  ],
+  [
+    'Name an airport or airstrip in Jamaica',
+    'Norman Manley|norman manley international|palisadoes,Sangster|sangster international|donald sangster|montego bay|mobay',
+    'Ian Fleming|ian fleming international|boscobel,Tinson Pen',
+    'Negril|negril aerodrome,Ken Jones|ken jones aerodrome|port antonio',
+    'Vernamfield|vernam field',
+  ],
+  [
+    'Name a main dish on a Jamaican dinner menu',
+    'Jerk chicken,Curry goat,Oxtail,Fried chicken,Brown stew chicken|stew chicken,Escovitch fish|escoveitch fish|fried fish',
+    'Stew peas,Jerk pork,Curry chicken,Cow foot,Tripe and beans|tripe,Steamed fish|steam fish,Ackee and saltfish|ackee,Rundown|run down|mackerel rundown,Barbecue chicken|bbq chicken,Brown stew fish|stew fish,Pepper steak,Roast fish,Curry shrimp|shrimp',
+    'Chicken foot,Seasoned rice|season rice,Stew beef|beef,Chop suey|chicken chop suey|chow mein,Bully beef and cabbage|bully beef|corned beef,Sweet and sour chicken,Stew pork|pork,Lobster|curry lobster,Ital stew|ital,Baked chicken,Roast beef',
+    "Turned cornmeal|turn cornmeal,Pig's tail|pigtail|stewed pigs tail,Cook-up saltfish|cook up saltfish|stew saltfish,Curry conch|conch,Cow head,Liver,Goat head,Lasagna,Curry tripe,Turkey neck",
+  ],
+  [
+    "Name a soup you'd get in Jamaica",
+    'Chicken soup,Red peas soup|red pea soup|red peas,Beef soup,Mannish water|goat soup|goat head soup',
+    'Pumpkin soup|pumpkin,Fish tea|fish soup,Pepper pot|pepperpot|callaloo soup,Conch soup|conch,Gungo peas soup|gungo soup|gungo pea soup,Chicken foot soup',
+    'Janga soup|janga,Cow cod soup|cow cod,Cow foot soup,Vegetable soup,Cock soup,Cow skin soup|cow skin',
+    'Corn soup,Lobster soup,Crab soup,Broad bean soup|broad beans soup,Turtle soup,Cho cho soup,Split peas soup|split pea soup,Tripe soup,Noodle soup,Pigtail soup',
+  ],
+  [
+    'Name a tree that grows in Jamaica',
+    'Mango,Coconut,Ackee,Breadfruit,Palm|palm tree,Almond',
+    'Blue mahoe|mahoe,Lignum vitae,Mahogany,Cedar,Poinciana,Pimento,Bamboo,Guango,Cotton tree|silk cotton|ceiba,Naseberry,Guinep,Pine',
+    'Logwood,Sea grape,Mangrove,Poui,Tamarind,Jackfruit,Soursop,Star apple,Otaheite apple|apple,Guava,Avocado|pear|pear tree,Neem,Cashew,Orange,Lime,Trumpet tree|trumpet,June plum|plum,Moringa,Cocoa',
+    'Banyan,Calabash,Ebony|jamaican ebony,Bulletwood|bullet wood|bullet tree,Teak,Willow,Annatto,Divi-divi,Santa Maria,Fiddlewood,Cassia,Eucalyptus,Yacca,Casuarina|weeping willow|whistling pine,Candlewood,Nutmeg,Cinnamon,Stinking toe|west indian locust,Rose apple,Sweetwood',
+  ],
+  [
+    "Name an animal you'd find in Jamaica",
+    'Goat,Cow,Dog|mongrel,Chicken|fowl,Mongoose,Crocodile|alligator',
+    'Cat|puss,Pig|hog,Donkey|jackass,Lizard|croaking lizard,Rat,Horse,Iguana,Frog|whistling frog|tree frog,Turtle|sea turtle,Bat|rat bat,Parrot',
+    'Snake|boa|yellow snake|yellow boa,Coney|hutia,Manatee|sea cow,Dolphin,Toad|bullfrog,Rabbit,Sheep,Mouse,Duck,Mule,Peacock,Shark,Hummingbird|doctor bird',
+    'Galliwasp|gallywasp,Deer|white tailed deer,Guinea fowl|guinea hen,Turkey,Pelican,Sting ray|stingray,Jamaican owl|patoo|owl,Land crab|crab',
+  ],
+  [
+    'Name an insect or creepy crawly found in Jamaica',
+    'Mosquito,Cockroach|roach,Ant|ants|red ants,Peenie wallie|firefly|blinkie|peeny wally,Spider',
+    'Butterfly,Bee|bees|honey bee,Wasp|wass wass,Fly|flies|house fly,Grasshopper,Forty leg|centipede|forty legs,Scorpion,Tick|grass louse,Caterpillar',
+    'News bug|newsbug,Termite|termites|duck ants|duck ant,Cricket,Sand fly|sandfly|sandflies,Moth,Bat moth|duppy bat|black witch moth,Beetle,Millipede,Worm,Snail,Ladybug|lady bug',
+    'Giant swallowtail|swallowtail|homerus swallowtail,Stick insect|stinging stick|walking stick,Praying mantis|mantis,Mealy bug|mealybug|pink mealy bug,Slug,Dragonfly|needle case,Weevil,Flea|fleas,Bed bug|bed bugs|chink,Louse|lice,Brown widow|black widow,Whitefly',
+  ],
+  [
+    'Name a traditional dance or folk form in Jamaica',
+    'Kumina,Maypole|may pole,Jonkonnu|john canoe|junkanoo,Quadrille',
+    'Dinki Mini|dinky mini,Revival|pocomania|poco|zion revival,Mento,Nyabinghi|nyahbinghi,Bruckins|bruckins party|brukins',
+    'Gerreh|gerreh dance,Ettu,Tambu,Burru|buru,Hosay,Ring games|ring game,Limbo',
+    'Nago,Kromanti|kromanti play|maroon dance,Goombeh|gumbay|gumbeh,Myal|myalism,Zella,Wake,Contra dance|camp style quadrille|ballroom quadrille',
+  ],
+  [
+    'Name a music style that came out of Jamaica',
+    'Reggae,Dancehall,Ska',
+    'Rocksteady|rock steady,Dub,Mento,Lovers rock,Roots reggae|roots',
+    'Dub poetry,Ragga|raggamuffin,Nyabinghi|nyahbinghi,Gospel reggae|reggae gospel,Toasting|deejaying,Rub-a-dub|rub a dub',
+    'Kumina,Steppers|steppas,Trap dancehall|trap,Skank,Chutney dancehall,Reggae fusion,Burru,Blue beat|bluebeat,Revival music|revival',
+  ],
+  [
+    'Name a Jamaican sound system, past or present',
+    'Stone Love,Killamanjaro|kilimanjaro|jaro,Renaissance,Black Scorpio|jack scorpio,Bass Odyssey',
+    "Metro Media,King Jammy's|jammys|king jammy super power,Coxsone Downbeat|downbeat|sir coxsone|coxsone,Tom the Great Sebastian|tom the great,King Tubby's Hi-Fi|king tubbys|hometown hi fi|tubbys,Trojan|duke reid|duke reid the trojan,Merritone,Swatch International|swatch,Rebel T|rebel tone",
+    'Silver Hawk,Volcano,Gemini,Sturgav|king sturgav|sturgav hi fi,V-Rocket|v rocket,Jah Love|jah love music,Arrows|arrows the ambassador,Aces|aces international,Travellers|travelers,Pieces,Body Guard|bodyguard,Fire Links|firelinks,Black Kat|black cat,Emperor Faith',
+    "King Edwards the Giant|king edwards,Jack Ruby Hi-Power|jack ruby,El Paso,Prince Buster's Voice of the People|voice of the people,Socialist Roots,Lee's Unlimited,Ruddy's|ruddys supreme,Afrique,Inner City",
+  ],
+  [
+    "Name a vehicle you'd see running taxi or bus in Jamaica",
+    'Probox|toyota probox,Corolla|toyota corolla|kingfish,Hiace|toyota hiace,Coaster|coaster bus|toyota coaster',
+    'Axio|corolla axio,Noah|toyota noah,Voxy|toyota voxy,AD Wagon|nissan ad wagon|ad,Fielder|corolla fielder,Wish|toyota wish,Caravan|nissan caravan,Station wagon|wagon,Minibus|mini bus,Honda Fit|fit',
+    'Succeed|toyota succeed,Premio,Isis|toyota isis,Caldina,Tiida|nissan tiida,Sunny|nissan sunny,Camry,Rosa|mitsubishi rosa|rosa bus,JUTC bus|jutc|big bus,Honda Stream|stream,Urvan|nissan urvan,Avanza',
+    'Lada,Morris Oxford,Allion,Sienta,Mark X,Sentra|nissan sentra,Sylphy|bluebird|nissan bluebird,Wingroad|nissan wingroad,Mobilio,Lancer,Civilian|nissan civilian,Encava,Hino,Leyland,Cortina|ford cortina,Raum,Spacio,Airwave|honda airwave,Partner|honda partner',
+  ],
+  [
+    "Name an ice cream flavour you'd get in Jamaica",
+    'Grape nut|grapenut|grape nuts,Rum and raisin|rum & raisin|rum raisin,Vanilla,Chocolate,Strawberry',
+    'Coconut,Mango,Soursop,Pineapple,Cookies and cream|cookies & cream|oreo,Devon Stout|stout|dragon stout|guinness,Coffee,Cherry',
+    'Pistachio,Orange pineapple|pineapple orange,Mint chocolate chip|mint|mint chocolate|chocolate chip,Peanut|peanut butter,Banana,Butter pecan,Bubble gum|bubblegum,Cotton candy,Butterscotch|caramel|salted caramel,Pina colada',
+    'Otaheite apple,Naseberry,Guava,June plum,Sorrel,Ginger,Tamarind,Guinep,Passion fruit,Cheesecake|strawberry cheesecake,Rocky road,Avocado|pear,Corn,Nutmeg,Almond',
+  ],
+  [
+    'Name an Olympic sport Jamaica has competed in',
+    'Track and field|athletics|running|track|sprinting,Bobsleigh|bobsled,Swimming',
+    'Diving,Boxing,Cycling|track cycling,Gymnastics',
+    'Equestrian|horse riding|show jumping,Taekwondo,Badminton,Judo,Skiing|alpine skiing,Skeleton',
+    'Sailing,Ski cross|freestyle skiing,Triathlon,Shooting',
+  ],
+  [
+    'Name someone who has played for the Reggae Girlz',
+    'Khadija Shaw|bunny shaw|bunny,Allyson Swaby|swaby',
+    'Rebecca Spencer|becky spencer,Jody Brown,Deneisha Blackwood|blackwood,Drew Spence,Cheyna Matthews,Chantelle Swaby,Konya Plummer|plummer,Trudi Carter',
+    'Sydney Schneider|schneider,Havana Solaun|solaun,Marlo Sweatman|sweatman,Dominique Bond-Flasza|bond flasza,Kayla McKenna|kayla mccoy|mckenna,Vyan Sampson|sampson,Atlanta Primus|primus,Paige Bailey-Gayle|bailey gayle,Kiki van Zanten|kalyssa van zanten|van zanten,Solai Washington,Ashleigh Shim|shim',
+    'Tiernny Wiltshire|wiltshire,Nicole McClure|mcclure,Olufolasade Adamolekun|sade adamolekun|adamolekun,Toriana Patterson,Chinyelu Asher|asher,Lauren Silver,Peyton McNamara|mcnamara,Mireya Grey,Omolyn Davis,Venicia Reid,Christina Chang',
+  ],
+  [
+    'Name someone who has played for the Sunshine Girls',
+    'Romelda Aiken|romelda|romelda aiken george,Jhaniele Fowler|fowler|jhaniele fowler reid,Shamera Sterling|sterling|shamera sterling humphrey',
+    'Shanice Beckford|beckford,Khadijah Williams|khadijah,Jodi-Ann Ward,Latanya Wilson,Adean Thomas,Kadie-Ann Dehaney|dehaney,Simone Forbes,Nadine Bryan',
+    'Nicole Aiken-Pinnock|nicole aiken|aiken pinnock,Elaine Davis,Connie Francis,Kasey Evering|evering,Malysha Kelly,Paula Thompson,Kerry-Ann Brown,Nicole Dixon-Rochester|nicole dixon,Rebekah Robinson,Vangelee Williams,Stacian Facey|facey',
+    'Oberon Pitterson|pitterson,Ann-Marie Dawkins,Karen Baugh|baugh,Marvette Anderson,Georgia Gordon,Christina Solmon|solmon,Crystal Plummer,Thristina Harwood,Sasher-Gaye Henry,Carla Borrego|borrego,Shimona Nelson,Abameiq Sweeney',
+  ],
+  [
+    'Name a boxer from Jamaica or born there',
+    'Trevor Berbick|berbick,Mike McCallum|mccallum|body snatcher,Nicholas Walters|axe man|walters',
+    'Glen Johnson|road warrior,Lloyd Honeyghan|honeyghan,Donovan Ruddock|razor ruddock|ruddock,Simon Brown',
+    "O'Neil Bell|oneil bell,Uriah Grant,Richard Clarke|shrimpy,Bunny Grant,Sakima Mullings|mullings,Percy Hayles|hayles,Owen Beck",
+    'Bunny Sterling|sterling,Roy Goss,Tsetsi Davis,Toriano Nicholas,Kemahl Russell,Devon Moncrieffe|moncriffe,Glenroy Beckford',
+  ],
+  [
+    'Name a famous person from abroad with Jamaican roots',
+    'Kamala Harris|kamala,Busta Rhymes|busta,Naomi Campbell,Colin Powell,Notorious B.I.G.|biggie|biggie smalls|notorious big',
+    'Raheem Sterling|sterling,Kerry Washington,Sheryl Lee Ralph,Lennox Lewis,Heavy D,Sean Kingston,Harry Belafonte|belafonte,Patrick Ewing|ewing,Tyson Beckford,Linford Christie,Marcus Rashford|rashford,Pop Smoke,Grace Jones,Dina Asher-Smith|dina asher smith,Ella Mai',
+    'DJ Kool Herc|kool herc,Corbin Bleu,Delroy Lindo,Malcolm Gladwell,John Barnes,Slick Rick,Zadie Smith,Lenny Henry,Winnie Harlow,Donovan Bailey,Ben Johnson,Sanya Richards-Ross|sanya richards,Kyle Walker,Jorja Smith,Goldie,Ms Dynamite,Maxi Priest,Al Roker,Stefflon Don,Ainsley Harriott',
+    'Susan Rice,Mary Seacole,Louis Farrakhan|farrakhan,Doreen Lawrence,Diane Abbott,Benjamin Zephaniah,Levi Roots,Roger Cross,Shaun Bailey,Dawn Butler,Stuart Hall,Carl Lumbly,Madge Sinclair,Tessa Sanderson,Kelly Holmes,Tammi Roman,Sticky Fingaz,Special Ed',
+  ],
+  [
+    'Name a Jamaican folk song',
+    'Linstead Market|carry mi ackee,Day-O|banana boat song|dayo|banana boat,Evening Time,Hill and Gully Rider|hill and gully|hill an gully',
+    "Slide Mongoose|sly mongoose,Dis Long Time Gal|long time gal|this long time gal,Chi Chi Bud|chi chi bird|chi chi bud oh,Nobody's Business|nobodys business but my own,Brown Girl in the Ring,Come Back Liza|water come a mi eye|wata come a mi yeye|come back liza,Jamaica Farewell",
+    'Emmanuel Road|manuel road|go down a manuel road,Mango Walk,Under the Coconut Tree,Colon Man|one two three four colon man,Fan Me Soldier Man|fan mi soldier man,Rookoombine,Dog War a Matthews Lane|dog war,Moonshine Tonight|come mek we dance and sing,Bamboo,Wheel and Turn Me',
+    'Cordelia Brown,Solas Market,Teck Him to Jesus,Sammy Dead|sammy dead oh,Judy Drownded|judy drowned,Dip Dem Bedward|dip dem|bedward,Galang Gal|gal and boy,Mattie Rag|matty rag,Peel Head John Crow|peel neck john crow,Sweetie Charlie,Hog Eena Di Coco|hog in the coco,Missa Ramgoat|ram goat',
+  ],
+  [
+    'Name something from a Jamaican Christmas',
+    'Sorrel,Christmas cake|black cake|cake|fruit cake|rum cake,Ham|christmas ham,Gungo rice and peas|gungo peas|gungo rice|gungo',
+    'Grand Market,Jonkonnu|john canoe,Carols|carol service|christmas carols|carolling,Curry goat,Christmas tree,Pepper lights|lights|christmas lights,Chicken|roast chicken,Rum|white rum|rum punch,Church,Gifts|presents',
+    'Fee-fee|fee fee,Clappers|clapper|firecrackers|fire crackers,Starlight|starlights|sparklers,Christmas breeze|breeze,Whitewash|white wash,Barrel|barrels,Roast beef,Christmas work|christmas wuk,New clothes|new curtains|curtains,Sting,Poinsettia,Egg nog|eggnog|ponche de creme',
+    'Joy bells|joybell|balloons,Pantomime|lttm pantomime|national pantomime,Bay rum,Capon,Christmas puss boot|puss boots,Remittance,Pudding|christmas pudding,Ribena,Red Label wine|red label',
+  ],
+  [
+    'Name a CSEC or CXC subject',
+    'Mathematics|math|maths,English A|english|english language,Biology,Chemistry,Physics,Social Studies',
+    'English B|english literature|literature,Principles of Accounts|poa|accounts,Principles of Business|pob|business,Information Technology|it,Geography,History|caribbean history,Spanish,Physical Education|pe,Food and Nutrition|food nutrition and health',
+    'Office Administration|office admin,Human and Social Biology|hsb,Visual Arts|art|art and design,Economics,French,Integrated Science,Religious Education|re,Additional Mathematics|add maths|additional maths,Technical Drawing|td|building technology,Agricultural Science|agriculture|agri science,Music,Theatre Arts|drama',
+    'Electronic Document Preparation|edpm|edpm typing,Family and Resource Management|home economics|family and resource,Textiles Clothing and Fashion|clothing and textiles|textiles,Industrial Technology|electrical technology|mechanical engineering technology,Portuguese',
+  ],
 ];
 
-export const Q = RAW.map(([t, ...tiers]) => ({
+/** Turns [prompt, obvious, decent, rare, genius] into a question the game can use. */
+export const makeTopic = ([t, ...tiers]) => ({
   t,
   a: tiers.flatMap((group, i) =>
-    group.split(',').map((entry) => {
-      const names = entry.split('|');
-      return { n: names[0], r: i + 1, k: names.map(norm) };
-    }),
+    group
+      .split(',')
+      .map((entry) =>
+        entry
+          .split('|')
+          .map((x) => x.trim())
+          .filter(Boolean),
+      )
+      .filter((names) => names.length)
+      .map((names) => ({ n: names[0], r: i + 1, k: names.map(norm) })),
   ),
-}));
+});
+export const Q = RAW.map(makeTopic);

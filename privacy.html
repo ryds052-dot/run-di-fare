@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Run Di Fare privacy policy</title>
+    <style>
+      body {
+        margin: 0;
+        background: #fff;
+        color: #0d1b2a;
+        font:
+          17px/1.6 Outfit,
+          system-ui,
+          sans-serif;
+      }
+      header {
+        background: #ffcf1a;
+        padding: 28px 20px;
+        border-bottom: 12px solid #0d1b2a;
+      }
+      header > *,
+      main {
+        max-width: 680px;
+        margin-inline: auto;
+      }
+      h1 {
+        margin-block: 0;
+        font-size: 34px;
+        line-height: 1.1;
+      }
+      header p {
+        margin-block: 8px 0;
+      }
+      main {
+        padding: 12px 20px 60px;
+      }
+      h2 {
+        font-size: 22px;
+        margin: 32px 0 6px;
+      }
+      li {
+        margin-block: 6px;
+      }
+      a {
+        color: #a01022;
+      }
+      .now {
+        background: #e8f4ec;
+        border-radius: 14px;
+        padding: 14px 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Privacy policy</h1>
+      <p>Run Di Fare. Last updated 24 December 2026.</p>
+    </header>
+    <main>
+      <p>
+        You can play Run Di Fare without an account and without giving us your name. We don't show ads, and we don't
+        sell or rent anyone's information.
+      </p>
+      <p class="now" id="now">
+        <b>Right now, the game doesn't send us anything.</b> Everything stays on your device unless you choose to
+        message us yourself. The rest of this page explains what happens when sending is switched on.
+      </p>
+
+      <h2>What stays on your device</h2>
+      <p>
+        Your browser remembers today's run, your best score, your sound setting, and any suggestions you haven't sent.
+        We can't see these. Clear the site's data in your browser to remove them.
+      </p>
+
+      <h2>What we collect when sending is on</h2>
+      <ul>
+        <li>
+          <b>Game totals.</b> When you finish, we add your score and your accepted answers to running totals, so we can
+          see which answers are rare. We don't keep a record of your run or connect it to you.
+        </li>
+        <li>
+          <b>Answers and questions you suggest.</b> We keep the words you typed, the date, and how many people sent the
+          same thing. We don't record who sent them. Please don't put personal details in a suggestion.
+        </li>
+        <li>
+          <b>Your email address</b>, only if a sign-up form is offered and you choose to join. We keep the address, the
+          date and what you agreed to.
+        </li>
+      </ul>
+
+      <h2>How we use it</h2>
+      <p>
+        We use totals and suggestions to run and improve the game. We use your email address only to send you news about
+        Run Di Fare, and only because you agreed. You can stop at any time.
+      </p>
+      <p>
+        Suggestions are first checked by automated tools, including an AI service. If you think a suggestion was turned
+        down unfairly, contact us and a person will look at it.
+      </p>
+
+      <h2>Who handles it for us</h2>
+      <p>
+        Suggestions, totals and sign-ups are stored with Google. Anthropic's AI service, Claude, helps check
+        suggestions. It isn't used on the email list. The company that hosts this website, and Google, receive technical
+        details such as your IP address when your browser connects, as every website does. These companies may handle
+        information outside Jamaica.
+      </p>
+      <p>If you send a suggestion through WhatsApp, WhatsApp's own privacy policy applies to that message.</p>
+
+      <h2>How long we keep it</h2>
+      <p>
+        Totals and suggestions are kept while the game is running, so the same suggestion isn't checked twice. Email
+        addresses are kept until you ask us to remove yours or we stop sending emails.
+      </p>
+
+      <h2>Children</h2>
+      <p>
+        Anyone can play, and playing doesn't require personal information. The email list is for people aged 16 and
+        over. If a child has signed up, tell us and we'll delete the address.
+      </p>
+
+      <h2>Your choices and rights</h2>
+      <p>
+        You can ask what personal information we hold about you, and ask us to correct it, delete it or stop using it.
+        If you're in Jamaica and you're not happy with our answer, you can contact the
+        <a href="https://oic.gov.jm" rel="noopener">Office of the Information Commissioner</a>. In other countries, you
+        can contact your local data protection authority.
+      </p>
+
+      <h2>Contact us</h2>
+      <p id="contact">Our contact details will be added here before sending is switched on.</p>
+
+      <h2>Changes</h2>
+      <p>If we change what we collect, we'll update this page and the date at the top.</p>
+    </main>
+    <script type="module">
+      import { CONFIG } from './src/config.js';
+      if (CONFIG.API) document.getElementById('now').remove();
+    </script>
+  </body>
+</html>

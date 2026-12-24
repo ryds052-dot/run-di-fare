@@ -1,5 +1,8 @@
 // The game itself: state, the moving world, and the screens.
-import { judge, pickDaily, dayNumber, untilNext } from './daily.js';
+import { match } from './match.js';
+import { pickDaily, dayNumber, untilNext, isoDay } from './daily.js';
+import { CONFIG } from './config.js';
+import { online, send, apply, fetchLive } from './cloud.js';
 import { PAY, SECS, ROUTES, TIERS, CODES, MARK } from './rules.js';
 import { sound, hush, wake, tone, horn, ding, buzz, thud, whoosh, tap, clink } from './audio.js';
 import {
@@ -26,10 +29,12 @@ import {
 const $ = (i) => document.getElementById(i),
   money = (n) => '$' + n.toLocaleString('en-US');
 const today = () => dayNumber();
-const TODAY = new Map();
-const routeOf = (day) => TODAY.get(day) || TODAY.set(day, pickDaily(day)).get(day);
-const ask = (n) => routeOf(S.day).questions[n];
-const full = (q) => q.t + (q.rule ? ` (${q.rule[0].toLowerCase()}${q.rule.slice(1)})` : '');
+let route = null;
+const routeOf = (day, guest) => {
+  if (route?.day !== day || route.guest !== guest) route = { day, guest, ...pickDaily(day, guest) };
+  return route;
+};
+const ask = (n) => routeOf(S.day, S.guest).questions[n];
 const dateOf = (day) =>
   new Date(day * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const wait = () => {
@@ -39,7 +44,7 @@ const wait = () => {
 /* Today's one run, kept on this device so it can be resumed but not replayed. */
 const todaysRun = () => {
   const s = load('run', null);
-  return s?.v === 4 && s.day === today() ? s : null;
+  return s?.v === 5 && s.day === today() ? s : null;
 };
 const load = (k, d) => {
     try {
@@ -663,19 +668,27 @@ const HINT = [
   'Which one would people forget?',
   'Rarer answer, fuller taxi.',
 ];
+let reviewed = null;
+const ready = fetchLive(isoDay(today())).then((x) => {
+  reviewed = x ?? load('live', null);
+  if (x) save('live', x);
+});
 function begin() {
   const day = today();
+  const found = apply(reviewed);
+  const guest = reviewed?.day === isoDay(day) ? found : null;
   S = {
-    v: 4,
+    v: 5,
     view: 'play',
     dir: S.dir,
     day,
-    route: routeOf(day).route,
+    route: routeOf(day, guest).route,
+    guest,
+    took: [],
     n: 0,
     log: [[]],
     miss: [],
     left: SECS,
-    calm: $('calm').checked,
     msg: HINT[0],
   };
   clearTimeout(auto);
@@ -773,6 +786,15 @@ function finish() {
   tw = null;
   busy = 0;
   if (S.total > load('best2', 0)) save('best2', S.total);
+  if (!S.sent) {
+    S.sent = 1;
+    send({
+      type: 'run',
+      day: isoDay(S.day),
+      total: S.total,
+      answers: S.log.flatMap((l, i) => (l[0] && !l[0][2] ? [[ask(i).t, l[0][0], l[0][1]]] : [])),
+    });
+  }
   const win = TIERS[S.dir].some((i) => S.total >= i[0]);
   if (win) {
     ding(4);
@@ -812,16 +834,18 @@ function timeup() {
   $('ans').value = '';
   draw();
 }
-function pickup(name, rare, pend) {
+function pickup(name, rare, pend, typed) {
   const l = S.log[S.n],
     t = vt;
   for (let i = 0; i < rare; i++) board.push({ n: S.n, i, s: t + 120 + i * 170 });
   streak = rare >= 3 ? streak + 1 : 0;
   l.push(pend ? [name, rare, 1] : [name, rare]);
+  S.took[S.n] = Math.round(SECS - S.left);
+  S.near = null;
   delete S.miss[S.n];
   S.msg = pend
     ? `${name} is under review. Hop in for ${money(PAY[1])}.`
-    : `${name} pays ${money(PAY[rare])}. ${['', 'One passenger', 'Two people squeeze in', 'Three people pile in', 'Full taxi'][rare]}!`;
+    : `${typed ? 'Autocorrected to ' : ''}${name}${typed ? ',' : ''} pays ${money(PAY[rare])}. ${['', 'One passenger', 'Two people squeeze in', 'Three people pile in', 'Full taxi'][rare]}!`;
   ding(rare);
   cd = rare > 1 ? 900 : 750;
   coins([0, 4, 8, 15, 28][rare]);
@@ -850,15 +874,11 @@ function pickup(name, rare, pend) {
 function answer(raw) {
   raw = raw.trim();
   if (busy || S.view !== 'play' || !raw) return;
-  const { hit, real } = judge(ask(S.n), raw);
-  if (hit) return pickup(hit.n, hit.r);
-  if (real) {
-    delete S.miss[S.n];
-    S.msg = `${real} is right, but read the twist.`;
-  } else {
-    S.miss[S.n] = raw;
-    S.msg = `“${raw}” isn't on our list.`;
-  }
+  const { hit, near, fixed } = match(ask(S.n), raw);
+  if (hit) return pickup(hit.n, hit.r, 0, fixed && raw);
+  S.miss[S.n] = raw;
+  S.near = near ? [near.n, near.r] : null;
+  S.msg = near ? `“${raw}”? Did you mean this one?` : `“${raw}” isn't on our list.`;
   nope = vt + 450;
   shake(0.2);
   buzz();
@@ -873,12 +893,12 @@ function answer(raw) {
 }
 /* disputes and suggested questions wait in this browser until the player sends them */
 const inbox = () => load('inbox', []);
+const keep = (item) => save('inbox', [...inbox(), item]);
 const dispute = (n) => {
-  const a = S.miss[n],
-    b = inbox();
-  b.push({ q: full(ask(n)), a });
-  save('inbox', b);
-  return a;
+  const item = { q: ask(n).t, a: S.miss[n] };
+  if (online) send({ type: 'answer', ...item }).then((ok) => ok || keep(item));
+  else keep(item);
+  return item.a;
 };
 function note() {
   return (
@@ -902,7 +922,7 @@ function openSug() {
 let ls = 0;
 function clock() {
   const n = Math.ceil(S.left);
-  if (!S.calm && !busy && n !== ls && S.view === 'play') {
+  if (!busy && n !== ls && S.view === 'play') {
     ls = n;
     save('run', S);
     if (n <= 8 && n > 0) {
@@ -916,9 +936,9 @@ function clock() {
       kick(80);
     }
   }
-  $('c2').textContent = S.calm ? 'Turn on' : Math.ceil(S.left);
-  $('clk').classList.toggle('low', !S.calm && S.left <= 8);
-  $('say').classList.toggle('tick', !S.calm);
+  $('c2').textContent = Math.ceil(S.left);
+  $('clk').classList.toggle('low', S.left <= 8);
+  $('say').classList.add('tick');
   $('say').style.setProperty('--k', S.left / SECS);
 }
 const el = (t, txt, k) => {
@@ -965,8 +985,9 @@ function draw(pop) {
       p = places()[S.n].split(', ');
     $('s1').textContent = p[1];
     $('s2').textContent = p[0];
+    $('s2').classList.toggle('long', p[0].length > 11);
     if (pop) swing();
-    $('c1').textContent = S.calm ? 'Timer is off' : 'Seconds left';
+    $('c1').textContent = 'Seconds left';
     clock();
     $('line').innerHTML = Array.from(
       { length: 9 },
@@ -975,10 +996,11 @@ function draw(pop) {
         `<b class="${i < S.n ? 'on' : i === S.n ? 'now' : ''}"></b>`,
     ).join('');
     $('q').textContent = ask(S.n).t;
-    $('rule').textContent = ask(S.n).rule;
-    $('rule').hidden = !ask(S.n).rule;
+    $('q').classList.toggle('long', ask(S.n).t.length > 34);
     $('msg').textContent = S.msg;
     $('no').hidden = busy || !S.miss[S.n];
+    $('yes').hidden = busy || !S.near;
+    if (S.near) $('yes').textContent = `${S.near[0]}?`;
     if (pop) {
       const s = $('say');
       s.style.animation = 'none';
@@ -1083,7 +1105,7 @@ function result() {
       const q = ask(i),
         li = el('li');
       li.append(
-        el('b', full(q)),
+        el('b', q.t),
         el('b', money(g.reduce((s, k) => s + PAY[k[1]], 0))),
         el(
           'span',
@@ -1100,7 +1122,7 @@ function result() {
         b.onclick = () => {
           dispute(i);
           b.disabled = true;
-          b.textContent = 'Saved to send';
+          b.textContent = online ? 'Sent for review' : 'Saved to send';
         };
         li.append(b);
       }
@@ -1159,6 +1181,7 @@ let then = false;
 function today8() {
   const run = todaysRun();
   if (!run) return begin();
+  apply(reviewed);
   S = run;
   fxs = [];
   snap = 1;
@@ -1171,7 +1194,7 @@ function today8() {
   focus();
 }
 $('b-day').onclick = () => {
-  if (load('seen', 0) || todaysRun()) return wipe(today8);
+  if (load('seen', 0) || todaysRun()) return ready.then(() => wipe(today8));
   then = true;
   $('how').showModal();
 };
@@ -1179,24 +1202,29 @@ $('no').onclick = () => {
   if (busy || !S.miss[S.n]) return;
   pickup(dispute(S.n), 1, 1);
 };
+$('yes').onclick = () => {
+  if (!busy && S.near) pickup(S.near[0], S.near[1]);
+};
 $('b-sug').onclick = $('b-sug2').onclick = openSug;
 $('b-sx').onclick = () => $('sug').close();
 $('sug').onclose = () => {
   if (S.view === 'home') draw();
 };
-$('sf').onsubmit = (e) => {
+$('sf').onsubmit = async (e) => {
   e.preventDefault();
-  const b = inbox();
-  b.push({
-    n: $('sq1').value.trim(),
-    l: $('sa1')
+  const n = $('sq1').value.trim(),
+    l = $('sa1')
       .value.trim()
-      .replace(/\s*\n\s*/g, ', '),
-  });
-  save('inbox', b);
+      .replace(/\s*\n\s*/g, ', ');
+  if (!n || !l) return;
   $('sf').reset();
+  $('sm').textContent = online ? 'Sending…' : '';
+  const sent = online && (await send({ type: 'question', q: n, l }));
+  if (!sent) keep({ n, l });
   openSug();
-  $('sm').textContent = 'Saved. Add another, or send it.';
+  $('sm').textContent = sent
+    ? "Sent. We'll check it and add more answers. If it's picked, it goes in a daily route."
+    : 'Saved. Add another, or send it.';
 };
 $('b-cs').onclick = async () => {
   try {
@@ -1210,6 +1238,14 @@ $('b-cl').onclick = () => {
   save('inbox', []);
   openSug();
   $('sm').textContent = 'List cleared.';
+};
+if (online && CONFIG.EMAILS) $('mail').hidden = false;
+$('mail').onsubmit = async (e) => {
+  e.preventDefault();
+  $('mm').textContent = 'Sending…';
+  const ok = await send({ type: 'email', email: $('em').value.trim(), agreed: $('ok').checked });
+  $('mm').textContent = ok?.ok ? "You're on the list." : "That didn't go through. Try again.";
+  if (ok?.ok) $('mail').reset();
 };
 $('b-home').onclick = $('b-out').onclick = () =>
   wipe(() => {
@@ -1236,7 +1272,7 @@ $('b-ok').onclick = () => {
   const d = then;
   then = false;
   $('how').close();
-  if (d) wipe(today8);
+  if (d) ready.then(() => wipe(today8));
 };
 $('how').oncancel = () => {
   then = false;
@@ -1279,17 +1315,6 @@ addEventListener(
   true,
 );
 addEventListener('click', wake, true);
-$('calm').checked = load('calm2', false);
-$('calm').onchange = () => save('calm2', $('calm').checked);
-$('clk').onclick = () => {
-  if (!S.calm || busy) return;
-  S.calm = false;
-  S.left = SECS;
-  $('calm').checked = false;
-  save('calm2', false);
-  draw();
-  focus();
-};
 $('b-go').onclick = drive;
 $('f').onsubmit = (e) => {
   e.preventDefault();
@@ -1310,7 +1335,7 @@ setInterval(() => {
   const n = performance.now(),
     d = (n - last) / 1000;
   last = n;
-  if (S.view !== 'play' || S.calm || busy) return;
+  if (S.view !== 'play' || busy) return;
   S.left = Math.max(0, S.left - d);
   clock();
   if (!S.left) timeup();
@@ -1323,7 +1348,7 @@ const start = (d) => {
     $('sq1').value = d.f[0];
     $('sa1').value = d.f[1];
   }
-  if (d && d.S && (d.S.v === 4 || d.S.view === 'home')) {
+  if (d && d.S && (d.S.v === 5 || d.S.view === 'home')) {
     S = d.S;
     if (S.view === 'play') {
       cam = S.n * GAP;

@@ -53,17 +53,21 @@
                 stroke-linecap="round"
                 stroke-linejoin="round"
               />
-            </svg></button
-          ><button type="button" id="clk"><span id="c1"></span><span class="d" id="c2" role="timer"></span></button>
+            </svg>
+          </button>
+          <div id="clk"><span id="c1"></span><span class="d" id="c2" role="timer"></span></div>
         </div>
         <div id="line" aria-hidden="true"></div>
       </div>
       <div id="say" hidden>
         <h2 id="q"></h2>
-        <p id="rule" hidden></p>
+
         <div class="said">
           <p id="msg" role="status"></p>
-          <button type="button" id="no" hidden>Should be accepted</button>
+          <div class="fix">
+            <button type="button" id="yes" hidden></button
+            ><button type="button" id="no" hidden>Should be accepted</button>
+          </div>
         </div>
       </div>
       <div class="gap"></div>
@@ -82,6 +86,7 @@
           </div>
         </div>
         <p id="best"></p>
+        <p class="legal"><a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
       </section>
       <section class="dash" id="play" hidden>
         <div class="fare">
@@ -135,6 +140,17 @@
         ><button type="button" class="btn wht" id="b-sug2">Add a question</button>
       </div>
       <p id="cm" role="status" hidden></p>
+      <form id="mail" class="card" hidden>
+        <h3>Get a heads up</h3>
+        <label for="em">Email<input id="em" type="email" maxlength="120" required autocomplete="email" /></label>
+        <label class="chk" for="ok"
+          ><input type="checkbox" id="ok" required /> I'm 16 or older, and I want emails about Run Di Fare. I can stop
+          them any time.</label
+        >
+        <button class="btn">Sign me up</button>
+        <p id="mm" role="status"></p>
+        <p class="fine">See our <a href="privacy.html" target="_blank" rel="noopener">privacy policy</a>.</p>
+      </form>
       <div class="card">
         <h3>Your route</h3>
         <ul id="log"></ul>
@@ -164,10 +180,9 @@
           The rarer it is, the more people pile into the taxi. You get <b>one answer and 30 seconds</b> at each of 8
           stops, then the taxi drives off.
         </li>
-        <li><b>Watch for the red twist</b>, like “Must start with S”. Your answer has to fit it.</li>
+        <li>Spelling don't have to be perfect. The game autocorrects small mistakes.</li>
         <li>Your fares buy the ticket, as far as London. Coming home, they fill the barrel.</li>
       </ol>
-      <label class="chk" for="calm"><input type="checkbox" id="calm" /> No timer. Mi want time fi think.</label>
       <button type="button" class="btn" id="b-ok">Mi ready</button>
     </dialog>
     <dialog id="sug" aria-labelledby="sh">
@@ -188,7 +203,7 @@
         <button class="btn">Save question</button>
       </form>
       <div id="box" hidden>
-        <p><b id="bn"></b> They only reach us when you send them.</p>
+        <p><b id="bn"></b> Send them so we can check them.</p>
         <ul id="bl"></ul>
         <a class="btn wa" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a>
         <div class="pair">

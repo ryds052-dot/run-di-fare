@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import { find } from '../src/match.js';
 import { Q } from '../src/questions.js';
 import { ROUTES, TIERS, PAY, STOPS } from '../src/rules.js';
-import { pickDaily, dayNumber, untilNext, judge, makeQuestion, PLAIN_DAYS, TWIST_DAYS } from '../src/daily.js';
+import { pickDaily, dayNumber, untilNext, isoDay, CYCLE, GUEST } from '../src/daily.js';
+import { match } from '../src/match.js';
+import { apply } from '../src/cloud.js';
+import { readFile } from 'node:fs/promises';
+import vm from 'node:vm';
 
 const q = (text) => Q.find((x) => x.t.includes(text));
 
@@ -50,39 +54,15 @@ test('wrong answers stay wrong', () => {
     assert.equal(find(q(text), a), null, `${text}: ${a}`);
 });
 
-test('two years of days: always 8 questions on 8 topics, all answerable', () => {
-  const sets = new Set();
-  for (let d = 20800; d < 20800 + 730; d++) {
-    const { questions } = pickDaily(d);
-    assert.equal(questions.length, STOPS);
-    assert.equal(new Set(questions.map((x) => x.id.split('.')[0])).size, STOPS, `day ${d} repeats a topic`);
-    for (const x of questions)
-      for (const r of [1, 2, 3, 4])
-        assert.ok(
-          x.a.some((a) => a.r === r),
-          `${x.t} ${x.rule}`,
-        );
-    sets.add(
-      questions
-        .map((x) => x.id)
-        .sort()
-        .join(),
-    );
-  }
-  assert.equal(sets.size, 730, 'no two days are the same');
+test('every day has 8 different questions, and the bank is used up before any repeat', () => {
+  assert.equal(Q.length % STOPS, 0, 'keep the number of questions a multiple of 8');
+  const start = CYCLE * Math.ceil(20800 / CYCLE);
+  const seen = Array.from({ length: CYCLE }, (_, i) => pickDaily(start + i).questions).flat();
+  assert.equal(new Set(seen).size, Q.length);
 });
 
-test('nothing repeats inside a cycle', () => {
-  const run = (days, twisted) => {
-    const start = days * Math.ceil(20800 / days);
-    const ids = Array.from({ length: days }, (_, i) => pickDaily(start + i).questions)
-      .flat()
-      .filter((x) => !!x.rule === twisted)
-      .map((x) => x.id);
-    assert.equal(new Set(ids).size, ids.length);
-  };
-  run(PLAIN_DAYS, false);
-  run(TWIST_DAYS, true);
+test('no question asks for certain letters', () => {
+  for (const x of Q) assert.doesNotMatch(x.t, /start(s|ing)? with|end(s|ing)? with|letter/i);
 });
 
 test('the day changes at midnight in Jamaica for everyone', () => {
@@ -91,15 +71,100 @@ test('the day changes at midnight in Jamaica for everyone', () => {
   assert.equal(untilNext(midnight - 6e4), 6e4);
 });
 
-test('twists are enforced, but any accepted name can satisfy them', () => {
-  const deejay = Q.findIndex((x) => x.t.includes('deejay'));
-  let i = 1;
-  while (makeQuestion(deejay, i).rule !== 'Must start with C') i++;
-  const x = makeQuestion(deejay, i);
-  assert.equal(judge(x, 'Capleton').hit.n, 'Capleton');
-  assert.equal(judge(x, 'Cobra').hit.n, 'Mad Cobra');
-  assert.equal(judge(x, 'Beenie Man').real, 'Beenie Man');
-  assert.deepEqual(judge(x, 'zzzz'), {});
+test('autocorrect fixes slips, sound-alikes and spacing, and says so', () => {
+  for (const [text, typed, want] of [
+    ['Olympic medal', 'usian bolt', 'Usain Bolt'],
+    ['Olympic medal', 'Shelly Ann Frazer Price', 'Shelly-Ann Fraser-Pryce'],
+    ['Olympic medal', 'Bolt Usain', 'Usain Bolt'],
+    ['community in Kingston', 'trenchtown', 'Trench Town'],
+    ['Reggae Boyz', 'theodor witmore', 'Theodore Whitmore'],
+    ['bird you can see', 'docter burd', 'Doctor bird'],
+  ]) {
+    const r = match(q(text), typed);
+    assert.equal(r.hit?.n, want, typed);
+    assert.equal(r.fixed, true, typed);
+  }
+  assert.equal(match(q('Olympic medal'), 'Bolt').fixed, false);
+});
+
+test("autocorrect asks when it isn't sure, and leaves strangers alone", () => {
+  assert.equal(match(q('National Hero'), 'bustermanty').near?.n, 'Alexander Bustamante');
+  assert.deepEqual(match(q('National Hero'), 'Bob Marley'), {});
+});
+
+test('reviewed answers and player questions reach the game', () => {
+  const guest = ['Name a test', 'one,two,three', 'four,five', 'six,seven', 'eight|8,nine'];
+  const t = 'Name a type of mango';
+  const got = apply({
+    answers: [
+      { q: t, a: 'Testy Mango', also: ['testie'], r: 3 },
+      { q: t, a: 'Julie', also: ['joolee'], r: 1 },
+      { q: t, a: 'Bad tier', r: 9 },
+      { q: 'No such question', a: 'x', r: 1 },
+    ],
+    question: guest,
+  });
+  assert.equal(match(q(t), 'testie').hit.n, 'Testy Mango');
+  assert.equal(match(q(t), 'joolee').hit.n, 'Julie');
+  assert.equal(match(q(t), 'Bad tier').hit, undefined);
+  assert.equal(pickDaily(20900, got).questions[GUEST].t, 'Name a test');
+  assert.equal(apply({ question: ['Too', 'short', 'to', 'use', 'x'] }), null);
+});
+
+test('the sheet script counts repeats once, blocks formulas, and serves only reviewed rows', async () => {
+  const tabs = {};
+  const sheet = (name) => (tabs[name] ??= [[name]]);
+  const tab = (name) => ({
+    getLastRow: () => sheet(name).length,
+    getRange: (row, col, rows = 1, cols = 1) => ({
+      getValues: () =>
+        Array.from({ length: rows }, (_, r) =>
+          Array.from({ length: cols }, (_, c) => sheet(name)[row - 1 + r]?.[col - 1 + c] ?? ''),
+        ),
+      setValues: (v) =>
+        v.forEach((line, r) => line.forEach((x, c) => ((sheet(name)[row - 1 + r] ??= [])[col - 1 + c] = x))),
+      setValue: (x) => ((sheet(name)[row - 1] ??= [])[col - 1] = x),
+    }),
+  });
+  const store = new Map();
+  const ctx = vm.createContext({
+    SpreadsheetApp: { openById: () => ({ getSheetByName: tab }) },
+    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+    CacheService: {
+      getScriptCache: () => ({
+        get: (k) => store.get(k) ?? null,
+        put: (k, v) => store.set(k, String(v)),
+        remove: (k) => store.delete(k),
+      }),
+    },
+    ContentService: { createTextOutput: (s) => ({ setMimeType: () => JSON.parse(s) }), MimeType: { JSON: 1 } },
+    Utilities: { formatDate: () => '2026-12-24' },
+  });
+  vm.runInContext(await readFile(new URL('../backend/Code.gs', import.meta.url), 'utf8'), ctx);
+  const post = (body) => ctx.doPost({ postData: { contents: JSON.stringify(body) } });
+  const get = (day) => ctx.doGet({ parameter: { day } });
+  const same = { type: 'answer', q: 'Name a type of mango', a: 'Stringy One' };
+  assert.equal(post(same).ok, true);
+  assert.equal(post({ ...same, a: ' stringy  ONE! ' }).status, 'New');
+  const rows = tabs['Suggested answers'];
+  assert.equal(rows.length, 2);
+  assert.equal(rows[1][2], 2);
+  post({ ...same, a: '=IMPORTXML("x")' });
+  assert.match(rows[2][1], /^'=/);
+  assert.equal(get('2026-12-24').answers.length, 0);
+  store.clear();
+  rows[1].splice(5, 3, 'Accepted', 'Stringy', 2);
+  assert.deepEqual(JSON.parse(JSON.stringify(get('2026-12-24').answers)), [
+    { q: 'Name a type of mango', a: 'Stringy', also: ['Stringy One'], r: 2 },
+  ]);
+  assert.equal(post(same).status, 'Accepted');
+  post({ type: 'run', day: '2026-12-24', total: 9000, answers: [['Name a type of mango', 'Julie', 1]] });
+  post({ type: 'run', day: '2026-12-24', total: 1000, answers: [['Name a type of mango', 'Julie', 1]] });
+  assert.deepEqual([...tabs['Days'][1]].slice(1, 3), [2, 10000]);
+  assert.equal(tabs['Answer counts'][1][3], 2);
+  assert.equal(post({ type: 'email', email: 'a@b.co', agreed: true }).ok, false, 'email sign-up is off by default');
+  assert.equal(post({ type: 'junk' }).ok, false);
+  assert.equal(ctx.doPost({ postData: { contents: 'not json' } }).ok, false);
 });
 
 test('routes have eight stops and every prize can be won', () => {

@@ -34,34 +34,37 @@ Edit `src/questions.js`. Each question is a prompt and four groups of answers, o
 
 - Commas separate answers. `|` adds other accepted spellings; the first one is shown.
 - Capitals, accents, punctuation and small typos are already forgiven.
-- Keep the total an even number.
+- Keep the total a multiple of 8.
 - Run `npm test`. It catches missing tiers and one spelling pointing to two answers. It can't tell whether an answer is true.
 
 Adding, removing or reordering questions changes today's set too, so publish changes just after midnight in Jamaica.
 
 ## How the daily 8 works
 
-`src/daily.js` builds each day from the date, so every player gets the same set with no server. Each day has 2 straight questions and 6 with a twist, such as "Must start with S". The 40 topics make about 600 different questions. A twisted one comes back after about three months, a straight one after 20 days, and each cycle is dealt in a new order. Every topic you add makes more.
+`src/daily.js` picks each day from the date, so every player gets the same set with no server. The 80 questions are dealt out over 10 days before any repeat, in a new order each time. Every 8 you add gives another day.
 
 The one-play limit is kept in the player's browser, so clearing site data resets it.
 
 ## Where things are
 
-| File               | What it does                                   |
-| ------------------ | ---------------------------------------------- |
-| `src/questions.js` | The 40 topics and their answers                |
-| `src/rules.js`     | Timer, fares, prizes and routes                |
-| `src/daily.js`     | Builds each day's 8 questions                  |
-| `src/match.js`     | Decides whether a typed answer counts          |
-| `src/game.js`      | Game flow, screens and the moving world        |
-| `src/art.js`       | Taxi, people, landmarks and sky colours        |
-| `src/audio.js`     | Sound effects and music, all generated in code |
-| `styles.css`       | Layout and interface animation                 |
+| File                            | What it does                                   |
+| ------------------------------- | ---------------------------------------------- |
+| `src/questions.js`              | The 80 questions and their answers             |
+| `src/rules.js`                  | Timer, fares, prizes and routes                |
+| `src/daily.js`                  | Builds each day's 8 questions                  |
+| `src/match.js`                  | Checks answers and autocorrects spelling       |
+| `src/game.js`                   | Game flow, screens and the moving world        |
+| `src/art.js`                    | Taxi, people, landmarks and sky colours        |
+| `src/audio.js`                  | Sound effects and music, all generated in code |
+| `src/cloud.js`, `src/config.js` | Sends suggestions and totals, once switched on |
+| `backend/`                      | The Google Sheet script and how to set it up   |
+| `privacy.html`                  | The privacy policy                             |
+| `styles.css`                    | Layout and interface animation                 |
 
 ## Not built yet
 
 - **Real rarity.** Tiers are estimates. Counting real answers needs a server.
-- **Shared leaderboard and automatic suggestions.** Disputes and new questions stay on the player's device until they send them by WhatsApp.
+- **Shared leaderboard.**
 - **Fact check.** Some answers have been checked against sources, but the full list needs a review by people who know the topics.
 
 Fonts are Bowlby One and Outfit, under the SIL Open Font License (see `assets/fonts`).
