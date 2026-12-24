@@ -1,5 +1,5 @@
-// Packs the game into dist/run-di-fare.html: one file that runs offline.
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+// Makes public/, the website that Vercel serves, and dist/run-di-fare.html, the whole game in one offline file.
+import { readFile, writeFile, mkdir, cp, rm } from 'node:fs/promises';
 
 const root = new URL('../', import.meta.url);
 const read = (f, enc = 'utf8') => readFile(new URL(f, root), enc);
@@ -19,3 +19,9 @@ if (/src="src\/|href="styles/.test(html)) throw new Error('something was not inl
 await mkdir(new URL('dist/', root), { recursive: true });
 await writeFile(new URL('dist/run-di-fare.html', root), html);
 console.log(`dist/run-di-fare.html, ${Math.round(html.length / 1024)} KB`);
+
+const site = new URL('public/', root);
+await rm(site, { recursive: true, force: true });
+for (const f of ['index.html', 'privacy.html', 'styles.css', 'favicon.ico', 'manifest.webmanifest', 'src', 'assets'])
+  await cp(new URL(f, root), new URL(f, site), { recursive: true });
+console.log('public/, ready to host');

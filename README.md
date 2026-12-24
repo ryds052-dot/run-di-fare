@@ -20,7 +20,9 @@ npm run build    # writes dist/run-di-fare.html, the whole game in one file
 
 ## Put it online
 
-The repo root is the website. Any static host works, with no build command. On GitHub Pages, choose Settings > Pages > Deploy from a branch > `main` / root. A private repo needs a paid GitHub plan for Pages.
+Vercel: import the repo and deploy. It runs `npm run build` and serves the `public` folder with no settings to change. Every push to `main` updates the site.
+
+Any other static host works too: run `npm run build` and upload `public`.
 
 Once it has an address, change `og:image` in `index.html` to the full URL so WhatsApp can show the preview picture.
 
