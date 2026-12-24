@@ -592,14 +592,14 @@ function opening(ms) {
     shake(0.35);
   });
   on(1, 1.15, () => root.classList.add('g1'));
-  for (let i = 0; i < 8; i++)
-    on(2 + i, 1.4 + i * 0.085, () => {
-      shake(i === 7 ? 0.6 : 0.2);
-      kick(i === 7 ? 200 : 60);
-      thud(i === 7 ? 0.5 : 0.25);
+  for (let i = 0; i < 5; i++)
+    on(2 + i, 1.4 + i * 0.125, () => {
+      shake(i === 4 ? 0.6 : 0.25);
+      kick(i === 4 ? 200 : 70);
+      thud(i === 4 ? 0.5 : 0.3);
     });
-  on(10, 2.25, () => root.classList.add('g2'));
-  on(11, 3.2, endCold);
+  on(7, 2.25, () => root.classList.add('g2'));
+  on(8, 3.2, endCold);
 }
 function endCold() {
   if (!cold) return;
@@ -845,7 +845,7 @@ const dispute = (n) => {
 };
 function note() {
   return (
-    'Yaad Road suggestions\n\n' +
+    'Run Di Fare suggestions\n\n' +
     inbox()
       .map((i) => (i.a ? `Should be accepted: ${i.a}\nQuestion: ${i.q}` : `New question: ${i.n}\nAnswers: ${i.l}`))
       .join('\n\n')
@@ -1081,7 +1081,7 @@ function result() {
 function share() {
   const w = prize(),
     sq = ['⬜', '🟨', '🟦', '🟩', '🟥'];
-  return `Yaad Road, ${dateOf(S.day)} 🚕\n${w ? (S.dir === 'out' ? 'Gone a foreign: ' : 'Brought home: ') + w[1] : S.dir === 'out' ? 'Still a yard' : 'Two long hands'}\n${Array.from({ length: 8 }, (_, i) => sq[Math.max(0, ...(S.log[i] || []).map((k) => k[1]))]).join('')}\n${money(S.total)} in fares${S.log.flat().some((k) => k[2]) ? ' (some under review)' : ''}`;
+  return `Run Di Fare, ${dateOf(S.day)} 🚕\n${w ? (S.dir === 'out' ? 'Gone a foreign: ' : 'Brought home: ') + w[1] : S.dir === 'out' ? 'Still a yard' : 'Two long hands'}\n${Array.from({ length: 8 }, (_, i) => sq[Math.max(0, ...(S.log[i] || []).map((k) => k[1]))]).join('')}\n${money(S.total)} in fares${S.log.flat().some((k) => k[2]) ? ' (some under review)' : ''}`;
 }
 
 $('keys').innerHTML = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']

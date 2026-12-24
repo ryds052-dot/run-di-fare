@@ -1,4 +1,4 @@
-# Yaad Road
+# Run Di Fare
 
 A Jamaican trivia road trip. You drive a route taxi through eight stops to the airport. At each stop you get one question, 30 seconds and one answer. The rarer the right answer, the more people pile in and the bigger the fare. Fares buy your ticket abroad or, coming home, fill the barrel.
 
@@ -6,7 +6,7 @@ Everyone gets the same 8 questions each day, one play per day. A new 8 arrives a
 
 Plain HTML, CSS and JavaScript. No framework and no packages to install.
 
-![Yaad Road](assets/og.png)
+![Run Di Fare](assets/og.png)
 
 ## Run it
 
@@ -15,7 +15,7 @@ Needs Node 20 or newer.
 ```sh
 npm start        # http://localhost:5173
 npm test         # checks the questions, matching and daily routes
-npm run build    # writes dist/yaad-road.html, the whole game in one file
+npm run build    # writes dist/run-di-fare.html, the whole game in one file
 ```
 
 ## Put it online
@@ -29,7 +29,7 @@ Once it has an address, change `og:image` in `index.html` to the full URL so Wha
 Edit `src/questions.js`. Each question is a prompt and four groups of answers, obvious to genius:
 
 ```js
-["Name a type of mango", "Julie|st julian,East Indian", "Bombay,Hairy", "Robin,Keitt", "Milly|millie,Beefy"]
+['Name a type of mango', 'Julie|st julian,East Indian', 'Bombay,Hairy', 'Robin,Keitt', 'Milly|millie,Beefy'];
 ```
 
 - Commas separate answers. `|` adds other accepted spellings; the first one is shown.
@@ -47,16 +47,16 @@ The one-play limit is kept in the player's browser, so clearing site data resets
 
 ## Where things are
 
-| File | What it does |
-| --- | --- |
-| `src/questions.js` | The 40 topics and their answers |
-| `src/rules.js` | Timer, fares, prizes and routes |
-| `src/daily.js` | Builds each day's 8 questions |
-| `src/match.js` | Decides whether a typed answer counts |
-| `src/game.js` | Game flow, screens and the moving world |
-| `src/art.js` | Taxi, people, landmarks and sky colours |
-| `src/audio.js` | Sound effects and music, all generated in code |
-| `styles.css` | Layout and interface animation |
+| File               | What it does                                   |
+| ------------------ | ---------------------------------------------- |
+| `src/questions.js` | The 40 topics and their answers                |
+| `src/rules.js`     | Timer, fares, prizes and routes                |
+| `src/daily.js`     | Builds each day's 8 questions                  |
+| `src/match.js`     | Decides whether a typed answer counts          |
+| `src/game.js`      | Game flow, screens and the moving world        |
+| `src/art.js`       | Taxi, people, landmarks and sky colours        |
+| `src/audio.js`     | Sound effects and music, all generated in code |
+| `styles.css`       | Layout and interface animation                 |
 
 ## Not built yet
 

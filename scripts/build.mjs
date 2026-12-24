@@ -1,4 +1,4 @@
-// Packs the game into dist/yaad-road.html: one file that runs offline.
+// Packs the game into dist/run-di-fare.html: one file that runs offline.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
 const root = new URL('../', import.meta.url);
@@ -17,5 +17,5 @@ const html = (await read('index.html'))
   .replace(/<script type="module" src="src\/game.js"><\/script>/, () => `<script type="module">\n${js}</script>`);
 if (/src="src\/|href="styles/.test(html)) throw new Error('something was not inlined');
 await mkdir(new URL('dist/', root), { recursive: true });
-await writeFile(new URL('dist/yaad-road.html', root), html);
-console.log(`dist/yaad-road.html, ${Math.round(html.length / 1024)} KB`);
+await writeFile(new URL('dist/run-di-fare.html', root), html);
+console.log(`dist/run-di-fare.html, ${Math.round(html.length / 1024)} KB`);
