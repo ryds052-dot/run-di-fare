@@ -68,6 +68,19 @@ export const horn = () => {
     tone(523, t, 0.13, 'square', 0.045);
   }
 };
+/* the dancehall air horn, with the record spinning back under it */
+export const forward = () => {
+  wake();
+  if (!live()) return;
+  const t = ac.currentTime;
+  hiss(t, 0.5, 0.2, 3200, 2, mst, 300);
+  for (const [at, d] of [
+    [0.05, 0.13],
+    [0.22, 0.13],
+    [0.39, 0.62],
+  ])
+    for (const f of [440, 554, 659]) play(f, t + at, d, 'sawtooth', 0.045, mst, f * 0.94);
+};
 export const ding = (k) =>
   [523, 659, 784, 1047, 1319].slice(0, k + 1).forEach((f, i) => {
     tone(f, i * 0.07, 0.35);

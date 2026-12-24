@@ -85,6 +85,7 @@
           <div class="two">
             <button type="button" class="btn wht" id="b-how">How to play</button
             ><button type="button" class="btn wht" id="b-sug">Add a question</button
+            ><button type="button" class="btn wht" id="b-book">Mi passport</button
             ><button type="button" class="btn wht" id="b-snd"></button>
           </div>
         </div>
@@ -96,11 +97,13 @@
           <span class="d" id="cash">$0</span>
           <div class="goal">
             <span id="next"></span>
-            <div><i id="bar"></i></div>
           </div>
           <button type="button" id="b-mute"></button>
         </div>
-        <p id="lad">Rarest answer wins the biggest fare</p>
+        <div class="fl" aria-hidden="true">
+          <i id="bar"></i><span id="pips"></span
+          ><svg id="pl" viewBox="0 0 54 30"><path d="M2 17l6-1 5 4 11-1-8-15h5l14 14 12-1q6 1 6 3t-6 3H13Z" /></svg>
+        </div>
         <div id="seats"></div>
         <form id="f" autocomplete="off">
           <input
@@ -140,6 +143,7 @@
       <div class="acts">
         <button type="button" class="btn red" id="b-copy">Share result</button
         ><button type="button" class="btn" id="b-pic">Get picture for Status</button
+        ><button type="button" class="btn wht" id="b-book2">Mi passport</button
         ><button type="button" class="btn wht" id="b-home">Home</button
         ><button type="button" class="btn wht" id="b-sug2">Add a question</button>
       </div>
@@ -165,6 +169,11 @@
       <div class="d" id="st1"></div>
       <div class="d" id="st2"></div>
     </div>
+    <div id="board" role="status" hidden>
+      <p>Yuh fare can reach</p>
+      <div id="flaps" aria-hidden="true"></div>
+      <span class="vh" id="bt"></span>
+    </div>
     <canvas id="fx" aria-hidden="true"></canvas>
     <div id="wipe" aria-hidden="true"></div>
     <dialog id="how" aria-labelledby="hh">
@@ -182,10 +191,19 @@
         <li>You get <b>one answer and 30 seconds</b> at each of 8 stops, then the taxi drives off.</li>
         <li>Spelling don't have to be perfect. The game autocorrects small mistakes.</li>
         <li>
-          Your fares buy the ticket, as far as London. The fruits on the roof just show how rare your answers were.
+          <b>Bigger fares fly you farther</b>: Grand Cayman, Miami, New York, Toronto, London. Every place you reach
+          stamps your passport.
         </li>
+        <li>The fruits on the roof just show how rare your answers were.</li>
       </ol>
       <button type="button" class="btn" id="b-ok">Mi ready</button>
+    </dialog>
+    <dialog id="book" aria-labelledby="kh">
+      <div class="cover"><h2 id="kh"></h2></div>
+      <button type="button" id="ks" aria-label="Stamp the page" hidden></button>
+      <p id="kp" role="status"></p>
+      <ul id="kg"></ul>
+      <button type="button" class="btn" id="b-kx"></button>
     </dialog>
     <dialog id="pics" aria-labelledby="ph">
       <h2 id="ph">Your picture</h2>

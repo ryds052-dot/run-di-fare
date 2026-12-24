@@ -621,27 +621,6 @@ h2,
   font-size: 14px;
   line-height: 1.25;
 }
-.goal div {
-  height: 9px;
-  border-radius: 9px;
-  background: #d9a900;
-  overflow: hidden;
-  margin-top: 4px;
-}
-.goal i {
-  display: block;
-  height: 100%;
-  background: var(--red);
-  transform: scaleX(0);
-  transform-origin: 0 0;
-  transition: transform 0.5s ease-out;
-}
-#lad {
-  text-align: center;
-  font-weight: 800;
-  font-size: 15px;
-  margin: 8px auto 6px;
-}
 #seats {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr 1.25fr;
@@ -818,10 +797,6 @@ h2,
   }
   #seats {
     margin-bottom: 6px;
-  }
-  #lad {
-    margin: 3px auto;
-    font-size: 14px;
   }
   #line {
     display: none;
@@ -1230,10 +1205,6 @@ dialog .btn {
   }
 }
 
-.two #b-sug {
-  order: 3;
-  grid-column: 1/-1;
-}
 #nxt {
   color: #fff;
   text-align: center;
@@ -1446,4 +1417,305 @@ dialog .btn {
 }
 #b-pic {
   grid-column: 1/-1;
+}
+
+/* the flight: every fare moves the plane, and rarer answers move it farther */
+.fl {
+  position: relative;
+  height: 6px;
+  max-width: none !important;
+  margin: 20px max(22px, calc(50% - 278px)) 32px max(12px, calc(50% - 288px)) !important;
+  border-radius: 6px;
+  background: #d9a900;
+}
+#bar {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--red);
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  transition: transform 0.9s cubic-bezier(0.3, 1.2, 0.5, 1) 0.35s;
+}
+#pl {
+  position: absolute;
+  top: -17px;
+  width: 54px;
+  height: 30px;
+  margin-left: -27px;
+  fill: var(--red);
+  stroke: #fff;
+  stroke-width: 4;
+  paint-order: stroke;
+  transition: left 0.9s cubic-bezier(0.3, 1.2, 0.5, 1) 0.35s;
+}
+#pips b {
+  position: absolute;
+  top: -5px;
+  width: 48px;
+  margin-left: -24px;
+  padding-top: 20px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.2;
+}
+#pips b::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+#pips .on::before {
+  background: var(--red);
+}
+/* the departure board */
+#board {
+  position: fixed;
+  z-index: 6;
+  left: 50%;
+  top: 16%;
+  width: min(94vw, 620px);
+  translate: -50% 0;
+  background: #0b0c0e;
+  border-radius: 14px;
+  padding: 12px 12px 14px;
+  color: #fff;
+  text-align: center;
+  box-shadow:
+    0 0 0 3px #2b2e34,
+    0 14px 0 #0004;
+  transform-origin: 50% -80px;
+  animation: hang 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+  pointer-events: none;
+}
+@keyframes hang {
+  from {
+    transform: translateY(-60vh) rotate(-5deg);
+  }
+}
+#board p {
+  margin: 0 0 8px;
+  font-weight: 700;
+  font-size: 16px;
+}
+#flaps {
+  --w: min(calc((94vw - 24px) / var(--n)), 48px);
+  display: flex;
+  justify-content: center;
+}
+#flaps i {
+  position: relative;
+  width: calc(var(--w) - 3px);
+  height: calc(var(--w) * 1.45);
+  margin: 0 1.5px;
+  display: grid;
+  place-content: center;
+  font:
+    400 calc(var(--w) * 0.8) / 1 'Bowlby One',
+    sans-serif;
+  background: linear-gradient(#2a2d33 50%, #191b1f 50%);
+  border-radius: 5px;
+}
+#flaps i::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 2px;
+  margin-top: -1px;
+  background: #0b0c0e;
+}
+#flaps .sp {
+  visibility: hidden;
+  width: calc(var(--w) * 0.5);
+}
+#flaps .fl {
+  height: calc(var(--w) * 1.45);
+  margin: 0 1.5px;
+  border-radius: 5px;
+  background: linear-gradient(#2a2d33 50%, #191b1f 50%);
+  animation: flap 0.06s linear;
+}
+#flaps .set {
+  color: #ffce05;
+}
+@keyframes flap {
+  from {
+    transform: scaleY(0.3);
+  }
+}
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* passport: navy cover, tinted page with fine security lines */
+#book {
+  width: min(400px, calc(100vw - 28px));
+  padding: 0 18px 18px;
+  overflow-x: hidden;
+  text-align: center;
+  background:
+    repeating-radial-gradient(circle at 18% 118%, #0a8f4717 0 1px, transparent 1px 9px),
+    repeating-radial-gradient(circle at 86% 104%, #e0a80026 0 1px, transparent 1px 9px), #eaf4f1;
+}
+#book .cover {
+  margin: 0 -18px 14px;
+  padding: 20px 18px 18px;
+  background: #14264a;
+  border-bottom: 4px solid #e8b923;
+}
+#book h2 {
+  margin: 0;
+  color: #ffd95a;
+  font-size: 27px;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+#book p {
+  margin: 0;
+  font-weight: 600;
+}
+#ks {
+  display: block;
+  width: min(230px, 34dvh);
+  aspect-ratio: 1;
+  margin: 14px auto 4px;
+  background: none;
+  border-radius: 24px;
+}
+#ks .stp {
+  width: 100%;
+  height: 100%;
+  opacity: 0.16;
+  filter: grayscale(1);
+  rotate: -9deg;
+}
+#ks.ink .stp {
+  opacity: 1;
+  filter: none;
+  animation: ink 0.42s cubic-bezier(0.5, 0, 0.8, 0.4);
+}
+@keyframes ink {
+  0% {
+    opacity: 0;
+    scale: 3.2;
+  }
+  50% {
+    opacity: 1;
+    scale: 0.92;
+  }
+  100% {
+    scale: 1;
+  }
+}
+#ks[hidden],
+#board[hidden] {
+  display: none;
+}
+#kg {
+  list-style: none;
+  margin: 16px 0 18px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+#kg li {
+  position: relative;
+  width: calc(33.3% - 8px);
+  aspect-ratio: 1;
+  display: grid;
+  place-content: center;
+  padding: 0 10px;
+  font-size: 13px;
+  line-height: 1.2;
+  border-radius: 50%;
+}
+#kg li:not(.has) {
+  outline: 2px dashed #14264a59;
+  outline-offset: -4px;
+}
+#kg .stp {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#kg li:nth-child(odd) .stp {
+  rotate: -8deg;
+}
+#kg li:nth-child(even) .stp {
+  rotate: 6deg;
+}
+#kg em {
+  position: absolute;
+  right: -2px;
+  top: -2px;
+  background: var(--red);
+  color: #fff;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 800;
+  border-radius: 99px;
+  padding: 3px 8px;
+}
+#kg .due .stp,
+#kg .due em {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+#kg .ink {
+  outline-color: transparent !important;
+}
+#kg .ink .stp,
+#kg .ink em {
+  opacity: 1;
+}
+.one #kg {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.one #kg li {
+  width: 20%;
+}
+.one #kg span,
+.one #kg li b {
+  display: none;
+}
+.one #kg em {
+  font-size: 11px;
+  padding: 2px 5px;
+}
+#book.hit {
+  animation: shake 0.3s;
+}
+#stamp {
+  max-width: 100vw;
+}
+#nxt b {
+  display: block;
+  font-size: 19px;
+  font-weight: 800;
+  text-wrap: balance;
+  margin-bottom: 2px;
+}
+.acts #b-sug2 {
+  grid-column: 1/-1;
+}
+@media (max-height: 700px) {
+  .fl {
+    margin-block: 15px 25px !important;
+  }
+  #pips b {
+    padding-top: 18px;
+    font-size: 12px;
+  }
 }

@@ -4,8 +4,9 @@ import { pickDaily, dayNumber, untilNext, isoDay } from './daily.js';
 import { CONFIG } from './config.js';
 import { online, send, apply, fetchLive } from './cloud.js';
 import { FRUIT, fruitSvg } from './fruit.js';
+import { stampSvg, drawStamp, tally } from './passport.js';
 import { PAY, SECS, ROUTES, TIERS, CODES, MARK } from './rules.js';
-import { sound, hush, wake, tone, horn, ding, buzz, thud, whoosh, tap, clink } from './audio.js';
+import { sound, hush, wake, tone, horn, ding, buzz, thud, whoosh, tap, clink, forward } from './audio.js';
 import {
   c,
   useContext,
@@ -103,6 +104,7 @@ let vt = 1,
   zoom = 0,
   cheer = 0,
   drop = 0,
+  rewind = 0,
   nope = 0,
   gone = 0,
   cold = 0,
@@ -216,6 +218,11 @@ function frame(real) {
       tw = null;
       f();
     }
+  }
+  if (rewind && !tw && S.view === 'play') {
+    const k = clamp((ms - rewind) / 950, 0, 1);
+    cam = S.n * GAP - 420 * Math.sin(k * Math.PI) ** 2;
+    if (k === 1) rewind = 0;
   }
   if (S.view !== 'home') T = clamp(cam / (8 * GAP), 0, 1);
   vel = (cam - c0) / Math.max(dt, 0.001);
@@ -765,6 +772,7 @@ const focus = () => {
 };
 function drive() {
   if (tw || S.view !== 'play') return;
+  rewind = 0;
   clearTimeout(auto);
   busy = 1;
   board = [];
@@ -829,8 +837,10 @@ function finish() {
     ding(4);
     plane = vt;
   } else buzz();
+  record();
   draw();
   $('end').scrollTop = 0;
+  if (win) reveal(2900);
   fxs = [];
   for (let i = 0; i < 8; i++)
     setTimeout(() => S.view === 'end' && tone(520 + i * 60, 0, 0.09, 'triangle', 0.1), 550 + i * 95);
@@ -845,6 +855,86 @@ function finish() {
     }
   }, 1660);
 }
+/* ---------- passport ---------- */
+const record = () => {
+  const book = load('pass', {});
+  if (book[S.day] == null) save('pass', { ...book, [S.day]: prize()?.[1] ?? '' });
+};
+/* A new stamp waits for the player to press it in. */
+const reveal = (ms) => {
+  const run = S;
+  setTimeout(() => {
+    if (S !== run || S.view !== 'end' || document.querySelector('dialog[open]')) return;
+    if (load('stamped', 0) !== S.day) openBook(true);
+  }, ms);
+};
+let inking = false;
+const solid = (city) => city.replace(' ', '\u00a0');
+function openBook(fresh) {
+  const book = load('pass', {}),
+    city = book[today()],
+    { count, streak: days, places: got } = tally(book, today());
+  inking = !!fresh && !!city;
+  $('kh').textContent = inking ? `Yuh reach ${solid(city)}!` : 'Mi passport';
+  $('kp').textContent = inking
+    ? 'Tap di page and stamp it.'
+    : got
+      ? `${got} of 5 places${days > 1 ? `, ${days} days in a row` : ''}.`
+      : 'Reach a place and yuh get the stamp. The bigger yuh fares, the farther yuh fly.';
+  $('ks').hidden = !inking;
+  $('ks').className = '';
+  if (inking) $('ks').innerHTML = stampSvg(city, dateOf(S.day).toUpperCase());
+  $('book').classList.toggle('one', inking);
+  $('kg').replaceChildren(
+    ...[...TIERS].reverse().map(([m, c]) => {
+      const n = (count[c] || 0) - (inking && c === city ? 1 : 0),
+        last = Math.max(...Object.keys(book).filter((d) => book[d] === c));
+      const li = el('li', null, inking && c === city ? 'due' : n ? 'has' : '');
+      if (n || (inking && c === city)) li.innerHTML = stampSvg(c, dateOf(last).toUpperCase());
+      if (!n) li.append(el('span', c), el('b', money(m)));
+      const times = count[c] || 0;
+      if (times > 1) li.append(el('em', `×${times}`));
+      li.setAttribute('aria-label', times ? `${c}, ${times} stamp${times > 1 ? 's' : ''}` : `${c}, not reached yet`);
+      return li;
+    }),
+  );
+  $('b-kx').textContent = inking ? 'Stamp it!' : 'Close';
+  $('b-kx').className = inking ? 'btn red' : 'btn';
+  if (!$('book').open) $('book').showModal();
+  $('book').scrollTop = 0;
+}
+$('ks').onclick = () => inking && $('b-kx').click();
+$('b-kx').onclick = () => {
+  if (!inking) return $('book').close();
+  inking = false;
+  const book = load('pass', {}),
+    city = book[S.day],
+    { count, streak: days, places: got } = tally(book, S.day);
+  save('stamped', S.day);
+  $('ks').className = 'ink';
+  setTimeout(
+    () => {
+      thud(0.7);
+      forward();
+      navigator.vibrate?.([70, 40, 30]);
+      $('kg').querySelector('.due')?.classList.add('ink');
+      $('book').classList.remove('hit');
+      $('book').offsetWidth;
+      $('book').classList.add('hit');
+      confetti(90, 0, H * 0.6, 950);
+      confetti(90, W, H * 0.6, 950);
+      $('kh').textContent = count[city] > 1 ? `${solid(city)} stamp ${count[city]}!` : `First ${solid(city)} stamp!`;
+      $('kp').textContent = `Big up yuhself! ${got} of 5 places${days > 1 ? `, ${days} days in a row` : ''}.`;
+    },
+    still.matches ? 0 : 210,
+  );
+  $('b-kx').textContent = 'See mi result';
+  $('b-kx').className = 'btn';
+};
+$('book').onclose = () => {
+  if (S.view === 'end' && load('pass', {})[S.day]) save('stamped', S.day);
+};
+$('b-book').onclick = $('b-book2').onclick = () => openBook(false);
 const leave = (ms) => {
   busy = 1;
   S.closed = true;
@@ -889,18 +979,87 @@ function pickup(name, rare, pend, typed) {
     thud(0.5);
     navigator.vibrate?.([30, 40, 60]);
   }
-  $('st1').textContent = pend ? 'Noted!' : FRUIT[rare].level + '!';
-  $('st1').style.color = ['', '#fff', '#c9f08a', '#ffb347', '#ffcf1a'][rare];
-  $('st2').textContent = `+${money(PAY[rare])}${streak > 1 ? `, ${streak} in a row!` : ''}`;
+  const now = sum(),
+    reach = TIERS.find((i) => now >= i[0] && now - PAY[pend ? 1 : rare] < i[0]);
+  shout(
+    pend ? 'Noted!' : FRUIT[rare].level + '!',
+    `+${money(PAY[rare])}${streak > 1 ? `, ${streak} in a row!` : ''}`,
+    ['', '#fff', '#c9f08a', '#ffb347', '#ffcf1a'][rare],
+    rare === 4 && !pend,
+  );
+  let at = 1150;
+  if (rare === 4 && !pend) {
+    later(at, () => {
+      forward();
+      if (!still.matches) rewind = vt;
+      cheer = vt + 1500;
+      shout('Pull up!', 'Wheel it again!', '#5fe39a', true);
+    });
+    at += 1250;
+  }
+  if (reach) {
+    later(at, () => departures(reach[1]));
+    at += 2300;
+  }
+  $('ans').value = '';
+  leave(Math.max(2000, at + 250));
+  draw();
+}
+/* Big words over the road, one after another. They stop if the player leaves the stop. */
+function shout(a, b, col, big) {
+  $('st1').textContent = a;
+  $('st1').style.color = col;
+  $('st2').textContent = b;
   const s = $('stamp');
-  s.classList.toggle('big', rare === 4 && !pend);
+  s.classList.toggle('big', !!big);
   s.classList.remove('go');
   s.offsetWidth;
   s.classList.add('go');
-  $('ans').value = '';
-  leave(rare === 4 ? 2500 : 2000);
-  draw();
 }
+/* Reaching a new city drops a departure board that flips to its name. */
+function departures(city) {
+  const box = $('flaps'),
+    name = city.toUpperCase(),
+    AZ = 'ABCDEGHIKLMNORTUWY';
+  box.replaceChildren(...[...name].map((l) => el('i', '', l === ' ' ? 'sp' : '')));
+  box.style.setProperty('--n', name.length);
+  $('bt').textContent = city;
+  $('board').hidden = false;
+  whoosh();
+  const tiles = [...box.children],
+    run = S,
+    n = S.n;
+  let k = 0;
+  const end = still.matches ? 0 : 5,
+    id = setInterval(() => {
+      const off = S !== run || S.view !== 'play' || S.n !== n || tw;
+      tiles.forEach((tile, i) => {
+        if (name[i] === ' ' || k > end + i) return;
+        tile.textContent = k === end + i ? name[i] : AZ[Math.floor(Math.random() * AZ.length)];
+        tile.classList.toggle('set', k === end + i);
+        tile.classList.remove('fl');
+        tile.offsetWidth;
+        tile.classList.add('fl');
+      });
+      if (k <= end + name.length) tap();
+      if (k === end + name.length - 1) {
+        ding(4);
+        shake(0.35);
+        navigator.vibrate?.([40, 50, 40]);
+        confetti(60, W / 2, $('board').getBoundingClientRect().bottom, 700);
+      }
+      if (off || k > end + name.length + 24) {
+        clearInterval(id);
+        $('board').hidden = true;
+      }
+      k++;
+    }, 60);
+}
+const later = (ms, f) => {
+  const n = S.n,
+    run = S;
+  setTimeout(() => S === run && S.view === 'play' && S.n === n && !tw && f(), ms);
+};
 function answer(raw) {
   raw = raw.trim();
   if (busy || S.view !== 'play' || !raw) return;
@@ -981,6 +1140,8 @@ function homeText() {
   const run = todaysRun(),
     done = run?.view === 'end';
   $('b-day').textContent = done ? "See today's result" : run ? "Continue today's route" : "Drive today's route";
+  const got = tally(load('pass', {}), today()).places;
+  $('b-book').textContent = got ? `Mi passport ${got}/5` : 'Mi passport';
   $('best').textContent = done
     ? `You made ${money(run.total)} today. 8 new questions in ${wait()}.`
     : run
@@ -1040,11 +1201,14 @@ function draw(pop) {
       )
       .join('');
     const t = sum(),
-      up = [...TIERS].reverse(),
-      nx = up.find((i) => i[0] > t),
-      pv = [0, ...up.map((i) => i[0])].filter((x) => x <= t).pop();
-    $('next').textContent = nx ? `${nx[1]} at ${money(nx[0])}` : 'Top prize reached';
-    $('bar').style.transform = `scaleX(${nx ? (t - pv) / (nx[0] - pv) : 1})`;
+      top = TIERS[0][0],
+      nx = [...TIERS].reverse().find((i) => i[0] > t);
+    $('next').textContent = nx ? `${nx[1]}: ${money(nx[0] - t)} more` : 'London! Yuh can go anywhere!';
+    $('bar').style.transform = `scaleX(${Math.min(1, t / top)})`;
+    $('pl').style.left = `${Math.min(1, t / top) * 100}%`;
+    $('pips').innerHTML = TIERS.map(
+      ([m, c]) => `<b class="${t >= m ? 'on' : ''}" style="left:${(m / top) * 100}%">${CODES[c]}</b>`,
+    ).join('');
     count(t);
     $('ans').disabled = !!busy;
     $('b-go').disabled = !!busy;
@@ -1124,7 +1288,7 @@ function result() {
         el(
           'span',
           g.length
-            ? g[0][0] + (g[0][2] ? ' (under review)' : '')
+            ? `${g[0][0]}${g[0][2] ? ' (under review)' : `. ${FRUIT[g[0][1]].level}!`}`
             : S.miss[i]
               ? `You tried “${S.miss[i]}”`
               : 'Nobody picked up',
@@ -1140,16 +1304,23 @@ function result() {
         };
         li.append(b);
       }
-      const m = q.a
-        .filter((k) => k.r === 4 && !g.some((z) => z[0] === k.n))
-        .slice(0, 3)
-        .map((k) => k.n);
-      if (m.length) li.append(el('em', 'Genius answers: ' + m.join(', ')));
       return li;
     }),
   );
   $('cm').hidden = true;
-  $('nxt').textContent = `8 new questions in ${wait()}`;
+  const low = TIERS[TIERS.length - 1],
+    next = [...TIERS].reverse().find((i) => i[0] > S.total);
+  $('nxt').replaceChildren(
+    el(
+      'b',
+      w
+        ? next
+          ? `${next[1]} was only ${money(next[0] - S.total)} away.`
+          : 'Nobody can fly farther than you today.'
+        : `You were ${money(low[0] - S.total)} short of ${low[1]}.`,
+    ),
+    `8 new questions in ${wait()}`,
+  );
 }
 /* A tall picture of the result for WhatsApp Status and Instagram. It never shows the answers. */
 function postcard() {
@@ -1191,14 +1362,23 @@ function postcard() {
       box(X, 110, 80, 4, '#0b0c0e');
     });
     text(w ? 'Mi gone a foreign!' : 'Mi still a yard', 290, 88, '#fff');
-    text(w ? `All the way to ${w[1]}` : 'Fare too short today', 356, 44, '#ffe7a0', 'Outfit');
+    text(w ? `Mi get di ${w[1]} stamp` : 'Fare too short today', 356, 44, '#ffe7a0', 'Outfit');
+    if (w)
+      at(360, 392, 1, () => {
+        x.translate(180, 180);
+        x.rotate(-0.12);
+        x.translate(-162, -174);
+        x.scale(3.24, 3.24);
+        drawStamp(x, w[1], dateOf(S.day).toUpperCase());
+      });
     Array.from({ length: 8 }, (_, i) => S.log[i]?.[0]?.[1] ?? 0).forEach((r, i) => {
-      const X = 150 + (i % 4) * 200,
-        Y = 400 + Math.floor(i / 4) * 200;
-      rr(X, Y, 180, 180, 28, r ? '#fff' : '#ffffff40');
-      if (r) at(X + 18, Y + 18, 3, () => FRUIT[r].art.forEach(([d, f]) => pa(d, f)));
+      const k = w ? 104 : 180,
+        X = w ? 68 + i * 120 : 150 + (i % 4) * 200,
+        Y = w ? 742 : 400 + Math.floor(i / 4) * 200;
+      rr(X, Y, k, k, k * 0.16, r ? '#fff' : '#ffffff40');
+      if (r) at(X + k * 0.1, Y + k * 0.1, k / 60, () => FRUIT[r].art.forEach(([d, f]) => pa(d, f)));
     });
-    text(`${money(S.total)} in fares`, 868, 56, '#fff');
+    text(`${money(S.total)} in fares`, w ? 902 : 868, w ? 44 : 56, '#fff');
     at(330, 1000, 1.4, () =>
       taxi(
         0,
@@ -1221,7 +1401,7 @@ function postcard() {
 function share() {
   const w = prize(),
     sq = ['⬜', ...FRUIT.slice(1).map((x) => x.emoji)];
-  return `Run Di Fare, ${dateOf(S.day)} 🚕\n${w ? 'Gone a foreign: ' + w[1] : 'Still a yard'}\n${Array.from({ length: 8 }, (_, i) => sq[Math.max(0, ...(S.log[i] || []).map((k) => k[1]))]).join('')}\n${money(S.total)} in fares${S.log.flat().some((k) => k[2]) ? ' (some under review)' : ''}\nHow far yuh reach?\nhttps://${SITE}`;
+  return `Run Di Fare, ${dateOf(S.day)} 🚕\n${w ? `Mi get di ${w[1]} stamp! 🛂` : 'Mi still a yard'}\n${Array.from({ length: 8 }, (_, i) => sq[Math.max(0, ...(S.log[i] || []).map((k) => k[1]))]).join('')}\n${money(S.total)} in fares${S.log.flat().some((k) => k[2]) ? ' (some under review)' : ''}\nHow far yuh reach?\nhttps://${SITE}`;
 }
 
 $('lv').innerHTML = [1, 2, 3, 4]
@@ -1266,7 +1446,9 @@ function today8() {
   cam = (S.view === 'end' ? 8 : S.n) * GAP;
   heads = S.view === 'end' ? 0 : crew(S.n);
   if (S.closed && S.view === 'play') leave(600);
+  if (S.view === 'end') record();
   draw(true);
+  if (S.view === 'end' && prize()) reveal(900);
   focus();
 }
 $('b-day').onclick = () => {

@@ -8,7 +8,19 @@ for (const [whole, file] of css.matchAll(/url\(["']?(assets\/[^"')]+)["']?\)/g))
   css = css.replaceAll(whole, `url(data:font/woff2;base64,${await read(file, 'base64')})`);
 
 let js = '';
-for (const f of ['config', 'match', 'questions', 'cloud', 'rules', 'daily', 'audio', 'fruit', 'art', 'game'])
+for (const f of [
+  'config',
+  'match',
+  'questions',
+  'cloud',
+  'rules',
+  'daily',
+  'audio',
+  'fruit',
+  'passport',
+  'art',
+  'game',
+])
   js += (await read(`src/${f}.js`)).replace(/^import[\s\S]*?;$/gm, '').replace(/^export /gm, '') + '\n';
 
 // The single file can't reach the Sheet from where it's hosted, so it saves suggestions to send by WhatsApp.

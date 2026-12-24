@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { find } from '../src/match.js';
 import { Q } from '../src/questions.js';
+import { STAMPS, tally } from '../src/passport.js';
 import { ROUTES, TIERS, PAY, STOPS } from '../src/rules.js';
 import { pickDaily, dayNumber, untilNext, isoDay, CYCLE, GUEST } from '../src/daily.js';
 import { match } from '../src/match.js';
@@ -170,4 +171,12 @@ test('the sheet script counts repeats once, blocks formulas, and serves only rev
 test('routes have eight stops and every prize can be won', () => {
   for (const r of ROUTES) assert.equal(r.stops.length, STOPS);
   assert.ok(TIERS[0][0] <= STOPS * PAY[4]);
+});
+
+test('passport counts stamps and days in a row', () => {
+  const book = { 10: 'London', 11: '', 12: 'Miami', 14: 'London', 15: 'London' };
+  assert.deepEqual(tally(book, 15), { count: { London: 3, Miami: 1 }, streak: 2, places: 2 });
+  assert.equal(tally(book, 16).streak, 2);
+  assert.equal(tally(book, 17).streak, 0);
+  for (const [, city] of TIERS) assert.ok(STAMPS[city], city);
 });
