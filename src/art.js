@@ -413,44 +413,50 @@ export function coach(t, spin, bounce, n, k, off, load, name) {
   rr(230, -38, 70, 10, 4, '#cfd9e0');
   pa('M6 100V-18q0-12 12-12H358q14 0 20 12l14 46q4 12 4 24V92q0 8-8 8z', '#fff');
   pa('M6 82H396V92q0 8-8 8H6z', '#cfd9e0');
-  pa('M6 38H394l2 14v4H6z', '#ffcf1a');
-  pa('M6 56H396v4H6z', '#dd2035');
+  pa('M6 31H392l4 20v6H6z', '#ffcf1a');
+  pa('M6 57H396v4H6z', '#dd2035');
   c.save();
   c.beginPath();
-  c.rect(18, -20, 310, 52);
+  c.rect(18, -20, 310, 46);
   c.clip();
-  box(18, -20, 310, 52, '#1c3b51');
-  for (let i = 0; i < 4; i++) {
-    const x = [150, 98, 202, 254][i];
-    if (i < k) {
-      const f = FOLK[(off + i) % 8];
-      at(x, 18, 1, () => {
-        rr(-10, 9, 20, 20, 7, f[1]);
-        head(f);
-      });
-    }
+  box(18, -20, 310, 46, '#28536e');
+  // Riders fill the seats from the front, so the coach looks busier as the route goes on.
+  for (let i = 0; i < Math.min(6, k); i++) {
+    const f = FOLK[(off + i) % 8];
+    at(302 - i * 52, 14, 1, () => {
+      rr(-10, 9, 20, 20, 7, f[1]);
+      head(f);
+    });
   }
   c.restore();
-  pa('M334-20H356q8 0 11 8l14 44H334z', '#1c3b51');
+  pa('M334-20H356q8 0 11 8l12 38H334z', '#28536e');
   c.save();
   c.beginPath();
-  c.rect(334, -20, 40, 52);
+  c.rect(334, -20, 40, 46);
   c.clip();
-  at(350, 18, 1, () => {
+  at(350, 14, 1, () => {
     rr(-11, 9, 22, 20, 7, '#ffcf1a');
     head(FOLK[0]);
   });
   c.restore();
-  for (let x = 69; x < 320; x += 52) box(x, -20, 5, 52, '#fff');
-  pa('M34 32L56-20H66L44 32zM238 32L260-20H266L244 32z', '#ffffff2b');
+  for (let x = 69; x < 320; x += 52) box(x, -20, 5, 46, '#fff');
+  pa('M30 26L48-20H56L38 26zM238 26L256-20H262L244 26z', '#ffffff2b');
   c.fillStyle = '#0d1b2a';
-  c.font = '800 18px Outfit,Arial';
+  c.font = '800 24px Outfit,Arial';
   c.textAlign = 'center';
-  c.fillText(name, 190, 53.5, 300);
-  rr(96, 62, 206, 28, 4, '#0d1b2a');
-  load.forEach(([r, up], i) => {
-    if (r) at(101 + i * 25, 65 - up, 0.38, () => FRUIT[r].art.forEach(([d, f]) => pa(d, f)));
-  });
+  c.fillText(name, 200, 52.5, 340);
+  rr(96, 64, 212, 30, 5, '#0d1b2a');
+  c.save();
+  c.beginPath();
+  c.rect(98, 66, 208, 26);
+  c.clip();
+  for (let i = 0; i < 8; i++) {
+    const [r, up] = load[i] || [0, 0],
+      x = 98.5 + i * 26;
+    rr(x, 66.5, 25, 25, 4, r ? '#fff6d6' : '#33475a');
+    if (r) at(x + 0.5, 67 - up * 0.25, 0.4, () => FRUIT[r].art.forEach(([d, f]) => pa(d, f)));
+  }
+  c.restore();
   pa('M384 70q11 2 12 14h-12z', n > 0.62 ? '#fff6c2' : '#ffe9a0');
   box(6, 62, 7, 18, '#dd2035');
   pa('M380-14h12q5 0 5 5v12h-6V-7h-11z', '#22303f');

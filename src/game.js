@@ -34,8 +34,12 @@ const taxi = (...a) => coach(...a, DEMO.NAME);
 const $ = (i) => document.getElementById(i),
   money = (n) => '$' + n.toLocaleString('en-US');
 // Share the address the player is on, unless this is a preview or an offline copy.
-const SITE =
-  /^https:/.test(location.href) && window.top === window && !/claude/.test(location.host) ? location.host : CONFIG.SITE;
+// The demo's own address stays private, so a shared result points to the real game.
+const SITE = DEMO
+  ? CONFIG.SITE
+  : /^https:/.test(location.href) && window.top === window && !/claude/.test(location.host)
+    ? location.host
+    : CONFIG.SITE;
 const today = () => dayNumber();
 let route = null;
 const routeOf = (day, guest) => {
@@ -163,8 +167,8 @@ function size() {
       ? $('eh').offsetTop + $('eh').offsetHeight
       : $('title').offsetTop + $('title').offsetHeight;
   u0 = Math.max(0.62, Math.min(W / 385, (B0 - top) / (pl ? 165 : 145), 1.75));
-  carX0 = pl ? (W < 520 ? 8 * u0 : W / 2 - 210 * u0) : W / 2 - 160 * u0;
-  if (sb.width) $('say').style.setProperty('--tx', clamp(carX0 + 262 * u0 - sb.left, 24, sb.width - 44) + 'px');
+  carX0 = pl ? (W < 520 ? 8 * u0 : W / 2 - 210 * u0) : W / 2 - 148 * u0;
+  if (sb.width) $('say').style.setProperty('--tx', clamp(carX0 + 266 * u0 - sb.left, 24, sb.width - 44) + 'px');
   if (snap || still.matches) {
     u = u0;
     B = B0;
@@ -415,11 +419,11 @@ function frame(real) {
         const an = board.find((b) => b.n === n && b.i === i);
         if (i < used && !an) continue;
         const f = FOLK[(n * 3 + i) % 8],
-          home = n * GAP + 268 + i * 30;
+          home = n * GAP + 312 + i * 21;
         let w = home;
         if (an) {
           const k = Math.max(0, Math.min(1, (ms - an.s) / 520));
-          w = home + (n * GAP + 150 - home) * k;
+          w = home + (n * GAP + 262 - home) * k;
           if (k === 1) {
             board.splice(board.indexOf(an), 1);
             heads = Math.max(heads, i + 1);
@@ -469,15 +473,15 @@ function frame(real) {
     }
     c.globalAlpha = 1;
   }
-  at(carX + offX, B - (14 + 97) * u, u * 0.8, () => {
+  at(carX + offX, B - (14 + 89) * u, u * 0.74, () => {
     c.translate(0, 14);
     taxi(
       t,
       cam / 17,
       bo,
       T,
-      S.view === 'play' ? heads : S.view === 'home' ? 3 : 0,
-      S.view === 'play' ? S.n * 3 : 2,
+      S.view === 'play' ? heads + S.log.slice(0, S.n).filter((l) => l[0]).length : 4,
+      2,
       load8(ms),
     );
   });
@@ -1125,9 +1129,9 @@ function departures(city) {
         if (name[i] === ' ' || k > end + i) return;
         tile.textContent = k === end + i ? name[i] : AZ[Math.floor(Math.random() * AZ.length)];
         tile.classList.toggle('set', k === end + i);
-        tile.classList.remove('fl');
+        tile.classList.remove('flip');
         tile.offsetWidth;
-        tile.classList.add('fl');
+        tile.classList.add('flip');
       });
       if (k <= end + name.length) tap();
       if (k === end + name.length - 1) {
@@ -1150,7 +1154,13 @@ const later = (ms, f) => {
 };
 function answer(raw) {
   raw = raw.trim();
-  if (busy || S.view !== 'play' || !raw) return;
+  if (busy || S.view !== 'play') return;
+  if (!raw) {
+    S.msg = 'Type an answer first, or tap Skip stop.';
+    S.near = null;
+    draw();
+    return focus();
+  }
   const { hit, near, fixed } = match(ask(S.n), raw);
   if (hit) return pickup(hit.n, hit.r, 0, fixed && raw);
   S.miss[S.n] = raw;
@@ -1438,16 +1448,17 @@ function postcard() {
     at(95, 1090, 2.2, () => palm(0));
     box(0, 1086, 1080, 264, '#454b5a');
     box(0, 1086, 1080, 14, '#d9cdb4');
+    let X = 62;
     [...'RUN DI FARE'].forEach((l, i) => {
-      if (l === ' ') return;
-      const X = 68 + i * 86;
-      rr(X, 56, 80, 112, 14, '#0b0c0e');
-      rr(X + 3, 59, 74, 51, 10, '#25282d');
-      x.font = '400 74px "Bowlby One",sans-serif';
+      if (l === ' ') return (X += 30);
+      rr(X, 56, 94, 126, 14, '#0b0c0e');
+      rr(X + 3, 59, 88, 58, 10, '#25282d');
+      x.font = '400 86px "Bowlby One",sans-serif';
       x.textAlign = 'center';
       x.fillStyle = i > 6 ? '#ffce05' : '#fff';
-      x.fillText(l, X + 40, 139, 70);
-      box(X, 110, 80, 4, '#0b0c0e');
+      x.fillText(l, X + 47, 150, 82);
+      box(X, 117, 94, 4, '#0b0c0e');
+      X += 100;
     });
     text(w ? 'Mi gone a foreign!' : 'Mi still a yard', 290, 88, '#fff');
     text(w ? `Mi get di ${w[1]} stamp` : 'Fare too short today', 356, 44, '#ffe7a0', 'Outfit');
@@ -1467,7 +1478,7 @@ function postcard() {
       if (r) at(X + k * 0.1, Y + k * 0.1, k / 60, () => FRUIT[r].art.forEach(([d, f]) => pa(d, f)));
     });
     text(`${money(S.total)} in fares`, w ? 902 : 868, w ? 44 : 56, '#fff');
-    at(260, 1000, 1.4, () =>
+    at(220, 990, 1.6, () =>
       taxi(
         0,
         0,
@@ -1478,10 +1489,10 @@ function postcard() {
         S.log.filter((l) => l[0]).map((l) => [l[0][1], 0]),
       ),
     );
-    box(0, 1190, 1080, 160, '#ffcf1a');
-    text('How far yuh reach?', 1262, 62, '#0d1b2a');
-    text(`Brought to you by ${DEMO.NAME}`, 1316, 38, '#0d1b2a', 'Outfit');
-    text('CONCEPT DEMO', 36, 30, '#ffcf1a', 'Outfit');
+    box(0, 1176, 1080, 174, '#ffcf1a');
+    text('How far yuh reach?', 1238, 58, '#0d1b2a');
+    text(SITE, 1286, 40, '#0d1b2a', 'Outfit');
+    text(`Concept demo: brought to you by ${DEMO.NAME}`, 1328, 28, '#0d1b2a', 'Outfit');
   } finally {
     useContext(main);
   }
@@ -1735,9 +1746,8 @@ $('d-again').onclick = () => {
   for (const k of Object.keys(localStorage)) if (k.startsWith('yr-') && !/seen|snd/.test(k)) localStorage.removeItem(k);
   location.reload();
 };
-$('d-book').onclick = () => {
-  $('d-note').textContent = `In the real version, this opens the ${DEMO.NAME} app or website.`;
-};
+$('d-book').onclick = () => $('trip').showModal();
+$('d-close').onclick = () => $('trip').close();
 setInterval(() => {
   const n = performance.now(),
     d = (n - last) / 1000;
