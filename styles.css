@@ -244,6 +244,11 @@ h2,
 }
 .two .btn:nth-child(5) {
   --n: 4;
+}
+.two .btn:nth-child(6) {
+  --n: 5;
+}
+#b-top:has(+ [hidden]) {
   grid-column: 1/-1;
 }
 #fx {
@@ -1797,4 +1802,68 @@ dialog .btn {
 }
 #b-lx {
   box-shadow: inset 0 0 0 2px var(--ink);
+}
+#l-join {
+  margin-bottom: 16px;
+}
+
+/* the account */
+#acc {
+  width: 440px;
+}
+#acc [hidden],
+#acc p:empty {
+  display: none;
+}
+#aw,
+#am {
+  margin-bottom: 14px;
+}
+#acc label:not(.chk) {
+  display: block;
+  font-weight: 800;
+  margin-bottom: 14px;
+}
+#acc input:not([type='checkbox']),
+#acc select {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  margin-top: 6px;
+  border: 3px solid var(--ink);
+  border-radius: var(--r);
+  background: #fff;
+  color: var(--ink);
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 400;
+}
+#acc .chk {
+  align-items: flex-start;
+  min-height: 0;
+  padding-block: 4px;
+}
+#acc .opt {
+  margin: 6px 0 8px;
+  font-weight: 600;
+}
+#acc .btn + .btn,
+#acc #a-g {
+  margin-bottom: 14px;
+}
+#acc .btn + .btn {
+  margin: 10px 0 0;
+}
+#acc .fine {
+  margin-bottom: 14px;
+}
+#amore {
+  margin-bottom: 10px;
+}
+.btn.line {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+#acc form {
+  margin-bottom: 10px;
 }

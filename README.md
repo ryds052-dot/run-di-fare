@@ -50,19 +50,20 @@ The one-play limit is kept in the player's browser, so clearing site data resets
 
 ## Where things are
 
-| File                            | What it does                                   |
-| ------------------------------- | ---------------------------------------------- |
-| `src/questions.js`              | The 80 questions and their answers             |
-| `src/rules.js`                  | Timer, fares, prizes and routes                |
-| `src/daily.js`                  | Builds each day's 8 questions                  |
-| `src/match.js`                  | Checks answers and autocorrects spelling       |
-| `src/game.js`                   | Game flow, screens and the moving world        |
-| `src/art.js`                    | Taxi, people, landmarks and sky colours        |
-| `src/audio.js`                  | Sound effects and music, all generated in code |
-| `src/cloud.js`, `src/config.js` | Sends suggestions and totals, once switched on |
-| `backend/`                      | The Google Sheet script and how to set it up   |
-| `privacy.html`                  | The privacy policy                             |
-| `styles.css`                    | Layout and interface animation                 |
+| File                            | What it does                                                |
+| ------------------------------- | ----------------------------------------------------------- |
+| `src/questions.js`              | The 80 questions and their answers                          |
+| `src/rules.js`                  | Timer, fares, prizes and routes                             |
+| `src/daily.js`                  | Builds each day's 8 questions                               |
+| `src/match.js`                  | Checks answers and autocorrects spelling                    |
+| `src/game.js`                   | Game flow, screens and the moving world                     |
+| `src/art.js`                    | Taxi, people, landmarks and sky colours                     |
+| `src/audio.js`                  | Sound effects and music, all generated in code              |
+| `src/cloud.js`, `src/config.js` | Sends suggestions and totals, once switched on              |
+| `src/account.js`, `accounts/`   | Player accounts, off until set up. See `accounts/README.md` |
+| `backend/`                      | The Google Sheet script and how to set it up                |
+| `privacy.html`                  | The privacy policy                                          |
+| `styles.css`                    | Layout and interface animation                              |
 
 ## Not built yet
 

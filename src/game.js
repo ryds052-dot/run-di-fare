@@ -3,6 +3,7 @@ import { match } from './match.js';
 import { pickDaily, dayNumber, untilNext, isoDay } from './daily.js';
 import { CONFIG } from './config.js';
 import { online, send, apply, fetchLive, fetchBoard } from './cloud.js';
+import { account } from './account.js';
 import { FRUIT, fruitSvg } from './fruit.js';
 import { stampSvg, drawStamp, tally } from './passport.js';
 import { PAY, SECS, ROUTES, TIERS, CODES, MARK } from './rules.js';
@@ -880,6 +881,7 @@ const line = (n, name, score, mine) => {
 };
 let asked = 0;
 async function showBoard() {
+  if (account.on) return accountBoard();
   const turn = ++asked,
     run = todaysRun(),
     done = run?.view === 'end',
@@ -939,11 +941,252 @@ $('lf').onsubmit = async (e) => {
   $('b-lx').focus();
   showBoard();
 };
-if (!online) $('b-top').hidden = $('b-top2').hidden = true;
+if (!online && !account.on) $('b-top').hidden = $('b-top2').hidden = true;
+/* ---------- accounts ---------- */
+const PLACES =
+  'Kingston,St Andrew,St Thomas,Portland,St Mary,St Ann,Trelawny,St James,Hanover,Westmoreland,St Elizabeth,Manchester,Clarendon,St Catherine,USA,UK,Canada,Cayman Islands,Elsewhere in the Caribbean,Somewhere else'.split(
+    ',',
+  );
+const dayOf = (iso) => Math.round(Date.parse(iso) / 864e5);
+/* Sends today's score and this device's stamps to the account, and brings back stamps from other devices. */
+async function syncPlay() {
+  if (!account.me) return false;
+  const run = todaysRun(),
+    done = run?.view === 'end',
+    who = account.me.nickname.toLowerCase(),
+    by = load('by', null);
+  // On a shared phone, a run belongs to the first account that saved it.
+  const mine = done && (by?.day !== run.day || by.who === who);
+  const stamps = Object.fromEntries(
+    Object.entries(load('pass', {}))
+      .filter(([d]) => mine || +d !== today())
+      .map(([d, city]) => [isoDay(+d), city]),
+  );
+  const r = await account.savePlay(isoDay(today()), mine ? boardScore(run) : -1, stamps);
+  if (!r?.ok) return false;
+  if (mine) save('by', { day: run.day, who });
+  save('pass', { ...load('pass', {}), ...Object.fromEntries(Object.entries(r.stamps).map(([d, c]) => [dayOf(d), c])) });
+  if (S.view === 'home') homeText();
+  return true;
+}
+async function accountBoard() {
+  const turn = ++asked,
+    run = todaysRun(),
+    done = run?.view === 'end';
+  $('lh').textContent = `Top drivers, ${solid(dateOf(today()))}`;
+  $('lf').hidden = true;
+  $('l-join').hidden = !!account.me;
+  $('lw').textContent = !account.me
+    ? done
+      ? `Yuh made ${money(boardScore(run))}. Sign up free to put it on the board.`
+      : "Sign up free, and yuh score goes on the board when yuh finish today's route."
+    : done
+      ? ''
+      : "Finish today's route to get on the board.";
+  $('ll').replaceChildren();
+  $('ly').textContent = 'Loading…';
+  if (!$('top').open) $('top').showModal();
+  if (account.me && done) await syncPlay();
+  const b = await account.board(isoDay(today()));
+  if (turn !== asked) return;
+  $('ly').textContent = !b
+    ? "Can't reach the leaderboard. Check yuh connection and try again."
+    : b.top.length
+      ? ''
+      : 'Nobody up here yet.';
+  if (!b) return;
+  const place = (s) => b.scores.filter((x) => x > s).length + 1;
+  $('ll').replaceChildren(...b.top.map((t) => line(place(t.s), t.n, t.s, t.me)));
+  if (b.mine && !b.top.some((t) => t.me))
+    $('ll').append(line(place(b.mine), account.me?.nickname ?? 'You', b.mine, true));
+}
+$('l-join').onclick = () => {
+  $('top').close();
+  openAcc();
+};
+let accEmail = '',
+  accNext = null, // what to open once they're signed up
+  sure = false;
+const SAY = {
+  offline: "Can't reach us right now. Check yuh connection and try again.",
+  wait: 'Too many tries. Wait a minute and try again.',
+  email: "Couldn't send to that email. Check it and try again.",
+  code: "That code isn't right, or it's too old. Check the newest email.",
+  name: "Can't use that nickname. Try another, with 2 to 16 letters or numbers.",
+  taken: 'Somebody have that nickname already. Try another.',
+  age: 'Yuh need to be 16 or older to sign up. Yuh can still play without an account.',
+  place: 'Pick where yuh live.',
+  signin: 'Yuh got signed out. Sign in again.',
+};
+function accStep(step, note = '') {
+  for (const [n, id] of [
+    [1, 'af1'],
+    [2, 'af2'],
+    [3, 'af3'],
+  ])
+    $(id).hidden = n !== step;
+  const me = account.me;
+  $('ah').textContent = step === 3 ? (me ? 'Mi account' : 'Almost done') : 'Sign up or sign in';
+  $('aw').textContent =
+    step === 1
+      ? 'Get on the leaderboard and keep yuh passport on any phone. No password needed.'
+      : step === 2
+        ? `We sent a code to ${accEmail}. Check spam if you don't see it.`
+        : step === 3
+          ? me
+            ? `Signed in as ${account.email}.`
+            : "Pick a nickname. Everybody can see it, so don't use yuh full name."
+          : '';
+  $('a-g').hidden = !CONFIG.ACCOUNTS.GOOGLE;
+  $('a16l').hidden = !!me;
+  $('a16').required = !me;
+  $('a-save').textContent = me ? 'Save changes' : 'Create mi account';
+  $('amore').hidden = step !== 3;
+  $('a-data').hidden = !me;
+  $('a-del').textContent = 'Delete mi account';
+  sure = false;
+  $('am').textContent = note;
+}
+async function openAcc(next = null) {
+  accNext = next;
+  accStep(account.signedIn ? 0 : 1);
+  if (!$('acc').open) $('acc').showModal();
+  $('acc').scrollTop = 0;
+  if (account.signedIn) await accLoad();
+}
+async function accLoad() {
+  $('am').textContent = 'Loading…';
+  const ok = await account.load();
+  accButton();
+  if (!ok) return accStep(account.signedIn ? 0 : 1, account.signedIn ? SAY.offline : SAY.signin);
+  const me = account.me;
+  $('an').value = me?.nickname ?? load('name', '');
+  $('ap').value = me?.place ?? '';
+  // The two email choices start unticked. Agreeing has to be the player's own choice.
+  $('a-news').checked = !!me?.news_since;
+  $('a-off').checked = !!me?.offers_since;
+  $('a16').checked = false;
+  accStep(3);
+  if (!me) return;
+  await syncPlay();
+  accDone();
+}
+const accButton = () => {
+  $('b-acc').hidden = !account.on;
+  $('b-acc').textContent = account.signedIn ? 'Mi account' : 'Sign up';
+};
+/* Stops a second tap while the first is on its way. */
+const during = async (form, job) => {
+  const b = [...form.querySelectorAll('button')];
+  b.forEach((x) => (x.disabled = true));
+  $('am').textContent = 'One second…';
+  try {
+    await job();
+  } finally {
+    b.forEach((x) => (x.disabled = false));
+  }
+};
+$('ap').replaceChildren(new Option('Choose one', ''), ...PLACES.map((p) => new Option(p, p)));
+$('b-acc').onclick = () => openAcc();
+$('a-x').onclick = () => $('acc').close();
+$('a-back').onclick = () => accStep(1);
+$('a-g').onclick = () => account.google();
+$('af1').onsubmit = (e) => {
+  e.preventDefault();
+  during($('af1'), async () => {
+    accEmail = $('ae').value.trim().toLowerCase();
+    const bad = await account.sendCode(accEmail);
+    if (bad) return ($('am').textContent = SAY[bad]);
+    $('ac').value = '';
+    accStep(2);
+    $('ac').focus();
+  });
+};
+$('af2').onsubmit = (e) => {
+  e.preventDefault();
+  during($('af2'), async () => {
+    const bad = await account.useCode(accEmail, $('ac').value.replace(/\s/g, ''));
+    if (bad) return ($('am').textContent = SAY[bad]);
+    await accLoad();
+  });
+};
+const accDone = () => {
+  const next = accNext;
+  accNext = null;
+  if (!next) return;
+  $('acc').close();
+  next();
+};
+$('af3').onsubmit = (e) => {
+  e.preventDefault();
+  during($('af3'), async () => {
+    const isNew = !account.me;
+    const r = await account.saveProfile({
+      nickname: $('an').value,
+      place: $('ap').value,
+      is_16: $('a16').checked,
+      news: $('a-news').checked,
+      offers: $('a-off').checked,
+      policy: CONFIG.ACCOUNTS.POLICY,
+    });
+    if (!r?.ok) return ($('am').textContent = SAY[r?.why] ?? SAY.offline);
+    await account.load();
+    await syncPlay();
+    accStep(3, isNew ? 'Yuh in! Yuh score and stamps save to yuh account now.' : 'Saved.');
+    if (isNew) accDone();
+  });
+};
+/* The passport is safe in the account, so signing out clears it from a shared phone. */
+const forget = () => {
+  for (const k of ['pass', 'stamped', 'best2', 'name', 'board', 'by']) localStorage.removeItem('yr-' + k);
+  accButton();
+  if (S.view === 'home') homeText();
+};
+$('a-out').onclick = async () => {
+  const run = todaysRun(),
+    owner = load('by', null);
+  if (account.me && !(await syncPlay())) return ($('am').textContent = SAY.offline);
+  await account.signOut();
+  forget();
+  if (run && owner) save('by', owner);
+  accStep(1, 'Signed out.');
+};
+$('a-data').onclick = async () => {
+  const d = await account.everything();
+  if (!d) return ($('am').textContent = SAY.offline);
+  const a = el('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' }));
+  a.download = 'run-di-fare-mi-data.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('a-del').onclick = async () => {
+  if (!sure) {
+    sure = true;
+    $('a-del').textContent = 'Yes, delete it for good';
+    $('am').textContent = "This deletes yuh account, scores and stamps. It can't be undone.";
+    return;
+  }
+  if (!(await account.remove())) return ($('am').textContent = SAY.offline);
+  forget();
+  accStep(1, 'Yuh account is deleted.');
+};
+if (account.on)
+  account.returning().then(async (back) => {
+    if (back != null) {
+      if (!back) {
+        openAcc();
+        $('am').textContent = "Google sign-in didn't finish. Try again, or use yuh email.";
+      } else await openAcc();
+    } else if (account.signedIn && (await account.load())) await syncPlay();
+    accButton();
+  });
+accButton();
 /* ---------- passport ---------- */
 const record = () => {
   const book = load('pass', {});
   if (book[S.day] == null) save('pass', { ...book, [S.day]: prize()?.[1] ?? '' });
+  syncPlay();
 };
 /* A new stamp waits for the player to press it in. */
 const reveal = (ms) => {
@@ -956,6 +1199,15 @@ const reveal = (ms) => {
 let inking = false;
 const solid = (s) => s.replace(' ', '\u00a0');
 function openBook(fresh) {
+  if (account.on && !account.me) {
+    openAcc(() => openBook(fresh));
+    if (!account.signedIn) {
+      $('ah').textContent = fresh ? 'Yuh get a stamp!' : 'Mi passport';
+      $('aw').textContent =
+        'Sign up free to stamp yuh passport and keep it on any phone. Stamps yuh already earned are waiting.';
+    }
+    return;
+  }
   const book = load('pass', {}),
     city = book[today()],
     { count, streak: days, places: got } = tally(book, today());
@@ -964,8 +1216,10 @@ function openBook(fresh) {
   $('kp').textContent = inking
     ? 'Tap di page and stamp it.'
     : got
-      ? `${got} of 5 places${days > 1 ? `, ${days} days in a row` : ''}. Saved on this device.`
-      : 'Reach a place and yuh get the stamp. No login needed, yuh stamps save on this phone or computer.';
+      ? `${got} of 5 places${days > 1 ? `, ${days} days in a row` : ''}. Saved ${account.me ? 'to yuh account' : 'on this device'}.`
+      : account.me
+        ? 'Reach a place and yuh get the stamp.'
+        : 'Reach a place and yuh get the stamp. No login needed, yuh stamps save on this phone or computer.';
   $('ks').hidden = !inking;
   $('ks').className = '';
   if (inking) $('ks').innerHTML = stampSvg(city, dateOf(S.day).toUpperCase());

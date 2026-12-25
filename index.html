@@ -87,7 +87,8 @@
             ><button type="button" class="btn wht" id="b-sug">Add a question</button
             ><button type="button" class="btn wht" id="b-book">Mi passport</button
             ><button type="button" class="btn wht" id="b-snd"></button
-            ><button type="button" class="btn wht" id="b-top">Leaderboard</button>
+            ><button type="button" class="btn wht" id="b-top">Leaderboard</button
+            ><button type="button" class="btn wht" id="b-acc" hidden>Sign up</button>
           </div>
         </div>
         <p id="best"></p>
@@ -218,9 +219,57 @@
           Everybody can see it, so use a nickname. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a>
         </p>
       </form>
+      <button type="button" class="btn red" id="l-join" hidden>Sign up to join</button>
       <p id="ly" role="status"></p>
       <ol id="ll"></ol>
       <button type="button" class="btn wht" id="b-lx">Close</button>
+    </dialog>
+    <dialog id="acc" aria-labelledby="ah">
+      <h2 id="ah"></h2>
+      <p id="aw"></p>
+      <form id="af1" hidden>
+        <button type="button" class="btn wht line" id="a-g" hidden>Continue with Google</button>
+        <label for="ae">Email<input id="ae" type="email" maxlength="120" required autocomplete="email" /></label>
+        <button class="btn red">Email me a code</button>
+      </form>
+      <form id="af2" hidden>
+        <label for="ac"
+          >Code from the email<input
+            id="ac"
+            inputmode="numeric"
+            pattern="[0-9 ]{6,12}"
+            maxlength="12"
+            required
+            autocomplete="one-time-code"
+        /></label>
+        <button class="btn red">Sign in</button>
+        <button type="button" class="btn wht line" id="a-back">Use another email</button>
+      </form>
+      <form id="af3" hidden>
+        <label for="an"
+          >Nickname, shown on the leaderboard<input id="an" minlength="2" maxlength="16" required autocomplete="off"
+        /></label>
+        <label for="ap">Where yuh live<select id="ap" required></select></label>
+        <label class="chk" for="a16" id="a16l"><input type="checkbox" id="a16" required /> I'm 16 or older.</label>
+        <p class="opt">Only if you want. You can change these any time.</p>
+        <label class="chk" for="a-news"><input type="checkbox" id="a-news" /> Email me news about Run Di Fare.</label>
+        <label class="chk" for="a-off"
+          ><input type="checkbox" id="a-off" /> Email me sponsors' offers. Run Di Fare sends them, so sponsors never get
+          my email.</label
+        >
+        <button class="btn red" id="a-save"></button>
+        <p class="fine">
+          We save your email, these details, your scores and your stamps. See our
+          <a href="privacy.html" target="_blank" rel="noopener">privacy policy</a>.
+        </p>
+      </form>
+      <p id="am" role="status"></p>
+      <div id="amore" hidden>
+        <button type="button" class="btn wht line" id="a-out">Sign out</button>
+        <button type="button" class="btn wht line" id="a-data">Download mi data</button>
+        <button type="button" class="btn wht line" id="a-del">Delete mi account</button>
+      </div>
+      <button type="button" class="btn wht line" id="a-x">Close</button>
     </dialog>
     <dialog id="pics" aria-labelledby="ph">
       <h2 id="ph">Share yuh result</h2>

@@ -13,6 +13,7 @@ for (const f of [
   'match',
   'questions',
   'cloud',
+  'account',
   'rules',
   'daily',
   'audio',
@@ -24,7 +25,7 @@ for (const f of [
   js += (await read(`src/${f}.js`)).replace(/^import[\s\S]*?;$/gm, '').replace(/^export /gm, '') + '\n';
 
 // The single file can't reach the Sheet from where it's hosted, so it saves suggestions to send by WhatsApp.
-js = js.replace(/API:\s*'https:[^']*'/, "API: ''");
+js = js.replace(/API:\s*'https:[^']*'/, "API: ''").replace(/URL:\s*'https:[^']*'/, "URL: ''");
 
 const html = (await read('index.html'))
   .replace(
