@@ -1376,9 +1376,9 @@ function departures(city) {
         if (name[i] === ' ' || k > end + i) return;
         tile.textContent = k === end + i ? name[i] : AZ[Math.floor(Math.random() * AZ.length)];
         tile.classList.toggle('set', k === end + i);
-        tile.classList.remove('fl');
+        tile.classList.remove('flip');
         tile.offsetWidth;
-        tile.classList.add('fl');
+        tile.classList.add('flip');
       });
       if (k <= end + name.length) tap();
       if (k === end + name.length - 1) {
@@ -1401,7 +1401,13 @@ const later = (ms, f) => {
 };
 function answer(raw) {
   raw = raw.trim();
-  if (busy || S.view !== 'play' || !raw) return;
+  if (busy || S.view !== 'play') return;
+  if (!raw) {
+    S.msg = 'Type an answer first, or tap Skip stop.';
+    S.near = null;
+    draw();
+    return focus();
+  }
   const { hit, near, fixed } = match(ask(S.n), raw);
   if (hit) return pickup(hit.n, hit.r, 0, fixed && raw);
   S.miss[S.n] = raw;

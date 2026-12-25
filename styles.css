@@ -1533,7 +1533,7 @@ dialog .btn {
   visibility: hidden;
   width: calc(var(--w) * 0.5);
 }
-#flaps .fl {
+#flaps .flip {
   height: calc(var(--w) * 1.45);
   margin: 0 1.5px;
   border-radius: 5px;
@@ -1866,4 +1866,12 @@ dialog .btn {
 }
 #acc form {
   margin-bottom: 10px;
+}
+
+/* While the taxi drives off, the keyboard looks as switched off as it is. */
+#play :is(#f, #keys, #nk, #sp) {
+  transition: opacity 0.2s;
+}
+#play:has(#ans:disabled) :is(#f, #keys, #nk, #sp) {
+  opacity: 0.45;
 }
