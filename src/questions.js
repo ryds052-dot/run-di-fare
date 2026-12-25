@@ -25,8 +25,8 @@ const RAW = [
     'Name a Jamaican who has won an Olympic medal',
     'Usain Bolt|bolt,Shelly-Ann Fraser-Pryce|shelly ann|shelly ann fraser|fraser pryce,Elaine Thompson-Herah|elaine thompson|elaine',
     'Veronica Campbell-Brown|veronica campbell|vcb,Yohan Blake|blake,Asafa Powell|asafa|powell,Shericka Jackson,Merlene Ottey|ottey,Kishane Thompson|kishane',
-    'Omar McLeod,Hansle Parchment|parchment,Don Quarrie|quarrie|donald quarrie,Deon Hemmings|hemmings,Arthur Wint|wint,Herb McKenley|mckenley,Melaine Walker,Sherone Simpson,Kerron Stewart,Roje Stona|stona,Wayne Pinnock|pinnock,Shanieka Ricketts,Warren Weir|weir,Briana Williams',
-    'George Rhoden|rhoden,Les Laing|laing|leslie laing,Juliet Cuthbert|cuthbert,Grace Jackson,Winthrop Graham,Lennox Miller,David Weller|weller,Rajindra Campbell,Nickel Ashmeade|ashmeade,Nesta Carter,Michael Frater|frater,Danny McFarlane,James Beckford|beckford,Novlene Williams-Mills|novlene williams,Shericka Williams,Natasha Morrison,Candice McLeod,Bert Cameron,Aleen Bailey',
+    'Omar McLeod,Hansle Parchment|parchment,Don Quarrie|quarrie|donald quarrie,Deon Hemmings|hemmings,Arthur Wint|wint,Herb McKenley|mckenley,Melaine Walker,Sherone Simpson,Kerron Stewart,Roje Stona|stona,Wayne Pinnock|pinnock,Shanieka Ricketts,Warren Weir|weir,Briana Williams,Megan Tapper,Ronald Levy,Stephenie-Ann McPherson,Janieve Russell,Sandie Richards,Tayna Lawrence,Greg Haughton,Christine Day,Kemar Bailey-Cole',
+    'George Rhoden|rhoden,Les Laing|laing|leslie laing,Juliet Cuthbert|cuthbert,Grace Jackson,Winthrop Graham,Lennox Miller,David Weller|weller,Rajindra Campbell,Nickel Ashmeade|ashmeade,Nesta Carter,Michael Frater|frater,Danny McFarlane,James Beckford|beckford,Novlene Williams-Mills|novlene williams,Shericka Williams,Natasha Morrison,Candice McLeod,Bert Cameron,Aleen Bailey,Lorraine Graham|lorraine fenton|lorraine graham fenton,Beverly McDonald,Michael McDonald,Roxbert Martin,Davian Clarke,Michael Blackwood,Chris Williams,Catherine Scott|catherine scott pomales,Nadia Davy,Michelle Burgher,Shereefa Lloyd,Rosemarie Whyte,Ray Stewart|raymond stewart,Albert Lawrence,Gregory Meghoo,Howard Davis,Devon Morris,Michelle Freeman,Nikole Mitchell|nicole mitchell,Jevaughn Minzie,Christania Williams,Simone Facey,Sashalee Forbes|shashalee forbes,Anneisha McLaughlin-Whilby|anneisha mclaughlin,Chrisann Gordon,Nathon Allen,Fitzroy Dunkley,Javon Francis,Peter Matthews,Rusheen McDonald,Remona Burchell,Junelle Bromfield,Roneisha McGregor,Stacey-Ann Williams',
   ],
   [
     'Name a Prime Minister of Jamaica, past or present',
@@ -304,7 +304,7 @@ const RAW = [
   [
     'Name a Jamaican man who sings reggae or lovers rock',
     'Bob Marley,Peter Tosh|tosh,Jimmy Cliff,Dennis Brown,Gregory Isaacs,Beres Hammond|beres',
-    'Bunny Wailer,Freddie McGregor,Damian Marley|junior gong|jr gong,Ziggy Marley,Chronixx,Protoje,Tarrus Riley,Jah Cure,Garnett Silk|garnet silk,Barrington Levy,Maxi Priest,Burning Spear,Richie Spice,Luciano,Toots Hibbert|toots,Stephen Marley,Kabaka Pyramid,Romain Virgo,Christopher Martin,Half Pint',
+    'Bunny Wailer,Freddie McGregor,Damian Marley|junior gong|jr gong,Ziggy Marley,Chronixx,Protoje,Tarrus Riley,Jah Cure,Garnett Silk|garnet silk,Barrington Levy,Burning Spear,Richie Spice,Luciano,Toots Hibbert|toots,Stephen Marley,Kabaka Pyramid,Romain Virgo,Christopher Martin,Half Pint',
     'Ken Boothe,John Holt,Alton Ellis,Delroy Wilson,Cocoa Tea|coco tea,Sanchez,Johnny Osbourne,Horace Andy,Sugar Minott,Frankie Paul,Wayne Wonder,Richie Stephens,Glen Washington,Mikey Spice,Bushman,Lutan Fyah,Jah Mason,Everton Blender,Warrior King,George Nooks,Jesse Royal,Mortimer,Samory I,Iba Mahr,Leroy Sibbles,Pinchers,Tenor Saw',
     'Jacob Miller,Desmond Dekker,Errol Dunkley,Eric Donaldson,Little John,Barry Brown,Junior Murvin,Max Romeo,Linval Thompson,Hugh Mundell,Junior Byles,Derrick Morgan,Slim Smith,Pat Kelly,Cornell Campbell,Tinga Stewart,Ernie Smith,Boris Gardiner,Nitty Gritty,Eddie Fitzroy,Leroy Smart,Derrick Harriott,Roland Burrell',
   ],
@@ -362,7 +362,7 @@ const RAW = [
     'KFC|kentucky,Tastee,Juici Patties|juici|juicy patties|juici beef,Burger King|bk',
     "Island Grill,Mother's|mothers,Popeyes,Wendy's|wendys,Pizza Hut,Domino's|dominos,Little Caesars|little caesar",
     "Subway,Scotchies,Starbucks,Devon House Bakery|devon house,Cafe Blue,McDonald's|mcdonalds,Sugar and Spice|sugar & spice,Sweetwood Jerk|sweetwood,Pushpa's,Krispy Kreme,TGI Fridays|fridays,Usain Bolt's Tracks and Records|tracks and records",
-    "Bruce's Patties|bruces,Burger Palace,Chelsea Jerk Centre|chelsea,King Burger,Captain's Bakery|captains,Golden Krust,Yummy|yummy bakery,Pepperwood,Johnny Rockets,Marketplace,Moby Dick,Chicken Supreme,Cafe Dolce",
+    "Bruce's Patties|bruces,Chelsea Jerk Centre|chelsea,King Burger,Captain's Bakery|captains,Yummy|yummy bakery,Pepperwood,Johnny Rockets,Moby Dick,Chicken Supreme,Cafe Dolce",
   ],
   [
     'Name a bank or credit union in Jamaica, past or present',
@@ -390,7 +390,7 @@ const RAW = [
     'Wah gwaan|what a gwaan|wha gwaan|wagwan|whaa gwaan|wah a gwaan,Yow|yo,Big up|big up yuhself,Bless up|blessed,Respect',
     'What a go on|wah a go on|wha a go on,Yush,Hail|hail up,How yuh do|how you do|how you doing,Mawnin|good morning|morning,Greetings,Weh yuh a seh|what you saying|weh yuh ah seh|wa yuh a seh|weh yaw seh,Evening|good evening|evenin',
     "Wah happen|what happen|whappen|wappen|what happened,Howdy|howdi,Wah di pree|what's the pree|wah a di pree,Sup|waddup|whats up,Yes mi general|yes general|mi general,Blessings|blessed love|bless,Everything good|everything criss|everything nice|everyting criss",
-    'Guidance,Irie,Yuh good|you good,Love and light,Tan up|stan up,Hol it up,Walk good,Peace and love,Nuff love|nuff respect,Howdy do',
+    'Guidance,Irie,Yuh good|you good,Love and light,Tan up|stan up,Hol it up,Peace and love,Nuff love|nuff respect,Howdy do',
   ],
   [
     'Name a duppy or creature from Jamaican folklore',
@@ -409,7 +409,7 @@ const RAW = [
   [
     'Name a Jamaican actor or comedian',
     'Oliver Samuels|oliver,Louise Bennett|miss lou,Ity and Fancy Cat|ity|fancy cat,Shebada|keith ramsay',
-    'Paul Campbell,Carl Bradshaw,Blakka Ellis|blakka|owen blakka ellis,Leonie Forbes,Volier Johnson|maffie,Deon Silvera,Glen Campbell|titus,Ranny Williams|mas ran,Audrey Reid,Johnny Daley|christopher johnny daley,Charles Hyatt,Jimmy Cliff,Majah Hype,Dahlia Harris',
+    'Paul Campbell,Carl Bradshaw,Blakka Ellis|blakka|owen blakka ellis,Leonie Forbes,Volier Johnson|maffie,Deon Silvera,Glen Campbell|titus,Ranny Williams|mas ran,Audrey Reid,Johnny Daley|christopher johnny daley,Charles Hyatt,Jimmy Cliff,Dahlia Harris',
     'Teddy Price,Grace McGhie,Munair Zacca,Winston Stona,Tony Hendriks,Dufton Shepherd,Elva Ruddock,Maylynne Lowe,Leighton Spence,Garfield Reid|bad boy trevor|trevor,Sakina Deer,Ky-Mani Marley,Spragga Benz,Bella Blair,Trixx,Dutty Berry|russhaine berry,Prince Pine,Quite Perry',
     'Lois Kelly Miller|lois kelly barrow,Marguerite Newland,Bim and Bam|bim & bam,Buddy Pouyatt,Terri Salmon,Karl Binger,Clive Anderson,Ruth Hoshing,Christopher Hutchinson,Andrea Wright,Marlon Brown,Peter Heslop',
   ],
@@ -488,7 +488,7 @@ const RAW = [
     'Reggae,Dancehall,Ska',
     'Rocksteady|rock steady,Dub,Mento,Lovers rock,Roots reggae|roots',
     'Dub poetry,Ragga|raggamuffin,Nyabinghi|nyahbinghi,Gospel reggae|reggae gospel,Toasting|deejaying,Rub-a-dub|rub a dub',
-    'Kumina,Steppers|steppas,Trap dancehall|trap,Skank,Chutney dancehall,Reggae fusion,Burru,Blue beat|bluebeat,Revival music|revival',
+    'Kumina,Steppers|steppas,Trap dancehall|trap,Skank,Reggae fusion,Burru,Blue beat|bluebeat,Revival music|revival',
   ],
   [
     'Name a Jamaican sound system, past or present',
@@ -516,7 +516,7 @@ const RAW = [
     'Track and field|athletics|running|track|sprinting,Bobsleigh|bobsled,Swimming',
     'Diving,Boxing,Cycling|track cycling,Gymnastics',
     'Equestrian|horse riding|show jumping,Taekwondo,Badminton,Judo,Skiing|alpine skiing,Skeleton',
-    'Sailing,Ski cross|freestyle skiing,Triathlon,Shooting',
+    'Sailing,Ski cross|freestyle skiing,Triathlon,Shooting,Table tennis,Weightlifting',
   ],
   [
     'Name someone who has played for the Reggae Girlz',
@@ -544,7 +544,7 @@ const RAW = [
     'Kamala Harris|kamala,Busta Rhymes|busta,Naomi Campbell,Colin Powell,Notorious B.I.G.|biggie|biggie smalls|notorious big',
     'Raheem Sterling|sterling,Kerry Washington,Sheryl Lee Ralph,Lennox Lewis,Heavy D,Sean Kingston,Harry Belafonte|belafonte,Patrick Ewing|ewing,Tyson Beckford,Linford Christie,Marcus Rashford|rashford,Pop Smoke,Grace Jones,Dina Asher-Smith|dina asher smith,Ella Mai',
     'DJ Kool Herc|kool herc,Corbin Bleu,Delroy Lindo,Malcolm Gladwell,John Barnes,Slick Rick,Zadie Smith,Lenny Henry,Winnie Harlow,Donovan Bailey,Ben Johnson,Sanya Richards-Ross|sanya richards,Kyle Walker,Jorja Smith,Goldie,Ms Dynamite,Maxi Priest,Al Roker,Stefflon Don,Ainsley Harriott',
-    'Susan Rice,Mary Seacole,Louis Farrakhan|farrakhan,Doreen Lawrence,Diane Abbott,Benjamin Zephaniah,Levi Roots,Roger Cross,Shaun Bailey,Dawn Butler,Stuart Hall,Carl Lumbly,Madge Sinclair,Tessa Sanderson,Kelly Holmes,Tammi Roman,Sticky Fingaz,Special Ed',
+    'Susan Rice,Mary Seacole,Louis Farrakhan|farrakhan,Doreen Lawrence,Diane Abbott,Benjamin Zephaniah,Levi Roots,Roger Cross,Shaun Bailey,Dawn Butler,Stuart Hall,Carl Lumbly,Madge Sinclair,Tessa Sanderson,Kelly Holmes,Special Ed',
   ],
   [
     'Name a Jamaican folk song',
