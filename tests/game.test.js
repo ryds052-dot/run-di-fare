@@ -155,7 +155,7 @@ test('the sheet script counts repeats once, blocks formulas, and serves only rev
         mail.push(m);
       },
     },
-    console: { error() {} },
+    console: { error() {}, log() {} },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     CacheService: {
       getScriptCache: () => ({
@@ -200,7 +200,15 @@ test('the sheet script counts repeats once, blocks formulas, and serves only rev
   assert.equal(mail.length, 1, 'a repeat is not emailed');
   assert.match(mail[0].body, /Name a bridge/);
   assert.doesNotMatch(mail[0].body, /http:\/\/bad|bad\.example/);
+  props.ALERT_TO = ' "a@example.com";\n b@example.com ';
+  ctx.testAlert();
+  assert.deepEqual(
+    mail.splice(1).map((m) => m.to),
+    ['a@example.com', 'b@example.com'],
+    'each address gets its own test',
+  );
   mailDown = true;
+  assert.throws(() => ctx.testAlert(), /Could not send to a@example.com: down/);
   assert.equal(post({ ...same, a: 'Number Eleven' }).ok, true, 'saved even when the email fails');
   mailDown = false;
   for (let i = 0; i < 60; i++) post({ ...same, a: `mango ${i}` });

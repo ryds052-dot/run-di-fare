@@ -113,8 +113,11 @@ function doPost(e) {
 // Emails each new suggestion to the addresses in the script property ALERT_TO (Project Settings > Script properties).
 // Keep the addresses there, not here, because this code is public.
 const ALERTS_A_DAY = 40; // stops spam from filling the inbox and using up Google's daily email allowance
+// Copes with spaces, quotes, semicolons and new lines between the addresses.
+const alertTo_ = () =>
+  (String(PropertiesService.getScriptProperties().getProperty('ALERT_TO') || '').match(/[^\s,;<>"']+@[^\s,;<>"']+\.[^\s,;<>"']+/g) || []).join(',');
 function alert_(b) {
-  const props = PropertiesService.getScriptProperties(), to = props.getProperty('ALERT_TO');
+  const props = PropertiesService.getScriptProperties(), to = alertTo_();
   if (!to) return null;
   const [day, count] = (props.getProperty('ALERTS_SENT') || '').split('|');
   const n = (day === today_() ? Number(count) : 0) + 1;
@@ -136,11 +139,20 @@ function alert_(b) {
       '\n\nhttps://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit',
   };
 }
-// Run this once from the editor to allow sending and check that the email arrives.
+// Run this once from the editor to allow sending. The Execution log says who it went to, or what to fix.
 function testAlert() {
-  const to = PropertiesService.getScriptProperties().getProperty('ALERT_TO');
-  if (!to) throw new Error('Add ALERT_TO in Project Settings > Script properties first.');
-  MailApp.sendEmail({ to, name: 'Run Di Fare', subject: 'Run Di Fare: test', body: 'Suggestion emails are working.' });
+  const to = alertTo_();
+  if (!to) throw new Error('No email address found. In Project Settings > Script properties, add ALERT_TO, put the addresses in Value, and click Save script properties.');
+  const failed = [];
+  to.split(',').forEach((address) => {
+    try {
+      MailApp.sendEmail({ to: address, name: 'Run Di Fare', subject: 'Run Di Fare: test', body: 'Suggestion emails are working.' });
+      console.log('Sent to ' + address);
+    } catch (err) {
+      failed.push(address + ': ' + err.message);
+    }
+  });
+  if (failed.length) throw new Error('Could not send to ' + failed.join('; '));
 }
 
 function saveAnswer_(b) {
