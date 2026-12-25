@@ -143,6 +143,7 @@ test('the sheet script counts repeats once, blocks formulas, and serves only rev
         insertSheet: tab,
       }),
     },
+    ScriptApp: { requireAllScopes() {}, AuthMode: { FULL: 1 } },
     PropertiesService: {
       getScriptProperties: () => ({
         getProperty: (k) => props[k] ?? null,

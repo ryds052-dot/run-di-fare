@@ -18,7 +18,7 @@ After changing `Code.gs`, use **Deploy > Manage deployments > Edit > New version
 ## Emails about new suggestions
 
 1. In Apps Script, open **Project Settings > Script properties** and add `ALERT_TO`. The value is one or more email addresses with commas between them. Keep them out of the code, which is public.
-2. Back in the editor, pick `testAlert` next to **Run**, click **Run** and allow the permission. A test email should arrive.
+2. Back in the editor, pick `testAlert` next to **Run**, click **Run** and tick every permission box Google shows. A test email should arrive.
 3. Deploy a new version.
 
 Each new suggestion is emailed straight away, up to 40 a day. Repeats aren't emailed. To stop the emails, delete `ALERT_TO`.

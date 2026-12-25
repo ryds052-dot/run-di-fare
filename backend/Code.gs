@@ -141,6 +141,7 @@ function alert_(b) {
 }
 // Run this once from the editor to allow sending. The Execution log says who it went to, or what to fix.
 function testAlert() {
+  ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL); // asks for any permission that wasn't ticked
   const to = alertTo_();
   if (!to) throw new Error('No email address found. In Project Settings > Script properties, add ALERT_TO, put the addresses in Value, and click Save script properties.');
   const failed = [];
