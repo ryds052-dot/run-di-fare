@@ -299,7 +299,7 @@ const RAW = [
     'Leon Bailey|bailey,Michail Antonio|antonio,Theodore Whitmore|whitmore|tappa,Andre Blake|blake,Ricardo Gardner|bibi gardner|gardner',
     'Ricardo Fuller|fuller,Deon Burton|burton,Bobby Decordova-Reid|bobby reid|decordova reid,Demarai Gray|demarai gray,Ethan Pinnock|pinnock,Wes Morgan,Walter Boyd|blacka pearl,Ian Goodison|goodison,Luton Shelton|shelton,Robbie Earle|earle,Shamar Nicholson,Darren Mattocks,Ravel Morrison',
     'Paul Hall,Marlon King,Donovan Ricketts,Tyrone Marshall,Fitzroy Simpson,Frank Sinclair,Omar Cummings,Jermaine Taylor,Kemar Lawrence,Je-Vaughn Watson|jevaughn watson,Damion Lowe,Adrian Mariappa|mariappa,Garath McCleary|mccleary,Giles Barnes,Khari Stephenson,Jermaine Johnson,Cory Burke,Junior Flemmings',
-    'Warren Barrett|boopie barrett,Peter Cargill,Onandi Lowe,Linval Dixon,Durrent Brown,Andy Williams,Darryl Powell,Marcus Gayle,Stephen Malcolm|shorty malcolm,Aaron Lawrence,Allan Cole|skill cole|allan skill cole',
+    'Warren Barrett|boopie barrett,Peter Cargill,Onandi Lowe,Linval Dixon,Durrent Brown,Andy Williams,Darryl Powell,Marcus Gayle,Stephen Malcolm|shorty malcolm,Aaron Lawrence,Lindy Delapenha|delapenha,Allan Cole|skill cole|allan skill cole',
   ],
   [
     'Name a Jamaican man who sings reggae or lovers rock',
