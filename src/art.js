@@ -394,3 +394,75 @@ export function taxi(t, spin, bounce, n, k, off, load) {
     });
   }
 }
+/* The sponsor's coach, in our own style and colours. It isn't a copy of their real buses or logo.
+   Fruits ride in the luggage bay instead of on the roof. */
+export function coach(t, spin, bounce, n, k, off, load, name) {
+  el2(200, 122, 200, 8, '#0004');
+  if (n > 0.62) {
+    const g = c.createLinearGradient(392, 0, 610, 0);
+    g.addColorStop(0, '#fff3b090');
+    g.addColorStop(1, '#fff3b000');
+    pa('M392 80L610 52V128H480z', g);
+  }
+  c.save();
+  c.translate(200, 102 + bounce + pose.sy);
+  c.rotate(pose.pit * 0.7);
+  c.scale(1 + pose.sy * 0.003, 1 - pose.sy * 0.006);
+  c.translate(-200, -102);
+  rr(70, -38, 70, 10, 4, '#cfd9e0');
+  rr(230, -38, 70, 10, 4, '#cfd9e0');
+  pa('M6 100V-18q0-12 12-12H358q14 0 20 12l14 46q4 12 4 24V92q0 8-8 8z', '#fff');
+  pa('M6 82H396V92q0 8-8 8H6z', '#cfd9e0');
+  pa('M6 38H394l2 14v4H6z', '#ffcf1a');
+  pa('M6 56H396v4H6z', '#dd2035');
+  c.save();
+  c.beginPath();
+  c.rect(18, -20, 310, 52);
+  c.clip();
+  box(18, -20, 310, 52, '#1c3b51');
+  for (let i = 0; i < 4; i++) {
+    const x = [150, 98, 202, 254][i];
+    if (i < k) {
+      const f = FOLK[(off + i) % 8];
+      at(x, 18, 1, () => {
+        rr(-10, 9, 20, 20, 7, f[1]);
+        head(f);
+      });
+    }
+  }
+  c.restore();
+  pa('M334-20H356q8 0 11 8l14 44H334z', '#1c3b51');
+  c.save();
+  c.beginPath();
+  c.rect(334, -20, 40, 52);
+  c.clip();
+  at(350, 18, 1, () => {
+    rr(-11, 9, 22, 20, 7, '#ffcf1a');
+    head(FOLK[0]);
+  });
+  c.restore();
+  for (let x = 69; x < 320; x += 52) box(x, -20, 5, 52, '#fff');
+  pa('M34 32L56-20H66L44 32zM238 32L260-20H266L244 32z', '#ffffff2b');
+  c.fillStyle = '#0d1b2a';
+  c.font = '800 18px Outfit,Arial';
+  c.textAlign = 'center';
+  c.fillText(name, 190, 53.5, 300);
+  rr(96, 62, 206, 28, 4, '#0d1b2a');
+  load.forEach(([r, up], i) => {
+    if (r) at(101 + i * 25, 65 - up, 0.38, () => FRUIT[r].art.forEach(([d, f]) => pa(d, f)));
+  });
+  pa('M384 70q11 2 12 14h-12z', n > 0.62 ? '#fff6c2' : '#ffe9a0');
+  box(6, 62, 7, 18, '#dd2035');
+  pa('M380-14h12q5 0 5 5v12h-6V-7h-11z', '#22303f');
+  c.restore();
+  for (const x of [66, 338]) {
+    pa(`M${x - 27} 100a27 27 0 0 1 54 0z`, '#22303f');
+    at(x, 101, 1, () => {
+      cir(0, 0, 21, '#161c22');
+      cir(0, 0, 12.5, '#d4dde3');
+      c.rotate(spin);
+      ln('M0-10V10M-10 0H10M-7-7L7 7M7-7L-7 7', '#75838e', 2.5);
+      cir(0, 0, 4, '#ffcf1a');
+    });
+  }
+}

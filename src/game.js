@@ -25,8 +25,11 @@ import {
   jet,
   FOLK,
   person,
-  taxi,
+  coach,
 } from './art.js';
+
+const DEMO = CONFIG.DEMO;
+const taxi = (...a) => coach(...a, DEMO.NAME);
 
 const $ = (i) => document.getElementById(i),
   money = (n) => '$' + n.toLocaleString('en-US');
@@ -159,8 +162,8 @@ function size() {
     : S.view === 'end'
       ? $('eh').offsetTop + $('eh').offsetHeight
       : $('title').offsetTop + $('title').offsetHeight;
-  u0 = Math.max(0.62, Math.min(W / 385, (B0 - top) / (pl ? 165 : 135), 1.75));
-  carX0 = pl ? (W < 520 ? 8 * u0 : W / 2 - 210 * u0) : W / 2 - 120 * u0;
+  u0 = Math.max(0.62, Math.min(W / 385, (B0 - top) / (pl ? 165 : 145), 1.75));
+  carX0 = pl ? (W < 520 ? 8 * u0 : W / 2 - 210 * u0) : W / 2 - 160 * u0;
   if (sb.width) $('say').style.setProperty('--tx', clamp(carX0 + 262 * u0 - sb.left, 24, sb.width - 44) + 'px');
   if (snap || still.matches) {
     u = u0;
@@ -695,7 +698,7 @@ const HINT = [
   'Think of one nobody else would say.',
   'Skip the obvious one.',
   'Which one would people forget?',
-  'Rarer answer, fuller taxi.',
+  'Rarer answer, fuller coach.',
 ];
 /* What the passengers say, by level. */
 const REACT = [
@@ -1028,7 +1031,7 @@ const leave = (ms) => {
 };
 function timeup() {
   S.left = 0;
-  S.msg = 'Time up! They took the next taxi.';
+  S.msg = 'Time up! They took the next coach.';
   gone = vt;
   streak = 0;
   buzz();
@@ -1464,7 +1467,7 @@ function postcard() {
       if (r) at(X + k * 0.1, Y + k * 0.1, k / 60, () => FRUIT[r].art.forEach(([d, f]) => pa(d, f)));
     });
     text(`${money(S.total)} in fares`, w ? 902 : 868, w ? 44 : 56, '#fff');
-    at(330, 1000, 1.4, () =>
+    at(260, 1000, 1.4, () =>
       taxi(
         0,
         0,
@@ -1477,7 +1480,8 @@ function postcard() {
     );
     box(0, 1190, 1080, 160, '#ffcf1a');
     text('How far yuh reach?', 1262, 62, '#0d1b2a');
-    text(SITE, 1318, 38, '#0d1b2a', 'Outfit');
+    text(`Brought to you by ${DEMO.NAME}`, 1316, 38, '#0d1b2a', 'Outfit');
+    text('CONCEPT DEMO', 36, 30, '#ffcf1a', 'Outfit');
   } finally {
     useContext(main);
   }
@@ -1486,7 +1490,7 @@ function postcard() {
 function share() {
   const w = prize(),
     sq = ['⬜', ...FRUIT.slice(1).map((x) => x.emoji)];
-  return `Run Di Fare, ${dateOf(S.day)} 🚕\n${w ? `Mi get di ${w[1]} stamp! 🛂` : 'Mi still a yard'}\n${Array.from({ length: 8 }, (_, i) => sq[Math.max(0, ...(S.log[i] || []).map((k) => k[1]))]).join('')}\n${money(S.total)} in fares${S.log.flat().some((k) => k[2]) ? ' (some under review)' : ''}\nHow far yuh reach?\nhttps://${SITE}`;
+  return `Run Di Fare, ${dateOf(S.day)} 🚌 (concept demo)\n${w ? `Mi get di ${w[1]} stamp! 🛂` : 'Mi still a yard'}\n${Array.from({ length: 8 }, (_, i) => sq[Math.max(0, ...(S.log[i] || []).map((k) => k[1]))]).join('')}\n${money(S.total)} in fares${S.log.flat().some((k) => k[2]) ? ' (some under review)' : ''}\nHow far yuh reach?\nhttps://${SITE}`;
 }
 
 $('lv').innerHTML = [1, 2, 3, 4]
@@ -1724,6 +1728,16 @@ $('b-words').onclick = async () => {
   }
 };
 $('b-px').onclick = () => $('pics').close();
+/* ---------- the sponsor demo ---------- */
+for (const e of document.querySelectorAll('.sponsor')) e.textContent = DEMO.NAME;
+$('d-prize').textContent = DEMO.PRIZE;
+$('d-again').onclick = () => {
+  for (const k of Object.keys(localStorage)) if (k.startsWith('yr-') && !/seen|snd/.test(k)) localStorage.removeItem(k);
+  location.reload();
+};
+$('d-book').onclick = () => {
+  $('d-note').textContent = `In the real version, this opens the ${DEMO.NAME} app or website.`;
+};
 setInterval(() => {
   const n = performance.now(),
     d = (n - last) / 1000;
