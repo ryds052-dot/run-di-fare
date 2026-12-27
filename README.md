@@ -60,6 +60,7 @@ The one-play limit is kept in the player's browser, so clearing site data resets
 | `src/art.js`                    | Taxi, people, landmarks and sky colours        |
 | `src/audio.js`                  | Sound effects and music, all generated in code |
 | `src/cloud.js`, `src/config.js` | Sends suggestions and totals, once switched on |
+| `src/stats.js`                  | Counts routes started, finished and posted     |
 | `backend/`                      | The Google Sheet script and how to set it up   |
 | `privacy.html`                  | The privacy policy                             |
 | `styles.css`                    | Layout and interface animation                 |
