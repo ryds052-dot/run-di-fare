@@ -3,6 +3,7 @@ import { match } from './match.js';
 import { pickDaily, dayNumber, untilNext, isoDay } from './daily.js';
 import { CONFIG } from './config.js';
 import { online, send, apply, fetchLive, fetchBoard } from './cloud.js';
+import { track } from './stats.js';
 import { FRUIT, fruitSvg } from './fruit.js';
 import { stampSvg, drawStamp, tally } from './passport.js';
 import { PAY, SECS, ROUTES, TIERS, CODES, MARK } from './rules.js';
@@ -711,6 +712,7 @@ const ready = fetchLive(isoDay(today())).then((x) => {
   if (x) save('live', x);
 });
 function begin() {
+  track('Route started');
   const day = today();
   const found = apply(reviewed);
   const guest = reviewed?.day === isoDay(day) ? found : null;
@@ -826,6 +828,7 @@ function finish() {
   if (S.total > load('best2', 0)) save('best2', S.total);
   if (!S.sent) {
     S.sent = 1;
+    track('Route finished');
     send({
       type: 'run',
       day: isoDay(S.day),
@@ -936,6 +939,7 @@ $('lf').onsubmit = async (e) => {
   }
   save('name', name);
   save('board', { day, name, score });
+  track('Score posted');
   $('b-lx').focus();
   showBoard();
 };

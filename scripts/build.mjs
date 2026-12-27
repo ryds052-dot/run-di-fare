@@ -13,6 +13,7 @@ for (const f of [
   'match',
   'questions',
   'cloud',
+  'stats',
   'rules',
   'daily',
   'audio',
@@ -31,9 +32,10 @@ const html = (await read('index.html'))
     /^\s*<(?:link rel="(?:icon|apple-touch-icon|manifest)"|meta\s+(?:property="og:(?:image|url)[^"]*"|name="twitter:card"))[\s\S]*?>\n/gm,
     '',
   )
+  .replace(/^\s*<!-- analytics -->[\s\S]*?<!-- \/analytics -->\n/m, '')
   .replace(/<link rel="stylesheet" href="styles.css"\s*\/?>/, () => `<style>\n${css}</style>`)
   .replace(/<script type="module" src="src\/game.js"><\/script>/, () => `<script type="module">\n${js}</script>`);
-if (/src="src\/|href="styles/.test(html)) throw new Error('something was not inlined');
+if (/src="src\/|href="styles|_vercel/.test(html)) throw new Error('something was not inlined');
 await mkdir(new URL('dist/', root), { recursive: true });
 await writeFile(new URL('dist/run-di-fare.html', root), html);
 console.log(`dist/run-di-fare.html, ${Math.round(html.length / 1024)} KB`);
