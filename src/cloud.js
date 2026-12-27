@@ -39,6 +39,13 @@ export function apply(live) {
 }
 export const fetchLive = (day) =>
   online ? request(`${CONFIG.API}?day=${day}`, null, 3000).catch(() => null) : Promise.resolve(null);
+/** A crew as { name, members: [{ n, t, w }] }, { gone: true } if there's no such crew, or null if it can't be reached. */
+export const fetchCrew = (code, day) =>
+  online
+    ? request(`${CONFIG.API}?day=${day}&crew=${code}`, null, 9000)
+        .then((b) => (b?.gone || Array.isArray(b?.members) ? b : null))
+        .catch(() => null)
+    : Promise.resolve(null);
 /** Today's leaderboard as { top: [{ n, s }], scores }, best first, or null if it can't be reached. */
 export const fetchBoard = (day) =>
   online

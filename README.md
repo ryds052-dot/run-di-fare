@@ -24,7 +24,7 @@ Vercel: import the repo and deploy. It runs `npm run build` and serves the `publ
 
 Any other static host works too: run `npm run build` and upload `public`.
 
-If the address changes from run-di-fare.vercel.app, update `SITE` in `src/config.js`, and `og:image` and `og:url` in `index.html`.
+If the address changes from rundifare.com, update `SITE` in `src/config.js`, and `og:image` and `og:url` in `index.html`.
 
 ## Add or change questions
 
@@ -48,6 +48,13 @@ Adding, removing or reordering questions changes today's set too, so publish cha
 
 The one-play limit is kept in the player's browser, so clearing site data resets it.
 
+## Sharing, challenges and crews
+
+- **The message** players send is in `src/share.js`. The dare always names the next place up from the player's score.
+- **Challenge links** look like `rundifare.com/?beat=6500&g=3`. Whoever opens one sees the score to beat before they play and who won after. Nothing about the sender is in the link.
+- **Game numbers** count from `FIRST_DAY` in `src/config.js`.
+- **Crews** are private boards joined by link. They're off until `CREWS` in `src/config.js` is `true`. Deploy the new `backend/Code.gs` first.
+
 ## Where things are
 
 | File                            | What it does                                   |
@@ -58,6 +65,7 @@ The one-play limit is kept in the player's browser, so clearing site data resets
 | `src/match.js`                  | Checks answers and autocorrects spelling       |
 | `src/game.js`                   | Game flow, screens and the moving world        |
 | `src/art.js`                    | Taxi, people, landmarks and sky colours        |
+| `src/share.js`                  | The shared message, dares and links            |
 | `src/audio.js`                  | Sound effects and music, all generated in code |
 | `src/cloud.js`, `src/config.js` | Sends suggestions and totals, once switched on |
 | `src/stats.js`                  | Counts routes started, finished and posted     |

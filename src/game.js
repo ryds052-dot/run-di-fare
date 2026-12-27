@@ -2,7 +2,8 @@
 import { match } from './match.js';
 import { pickDaily, dayNumber, untilNext, isoDay } from './daily.js';
 import { CONFIG } from './config.js';
-import { online, send, apply, fetchLive, fetchBoard } from './cloud.js';
+import { online, send, apply, fetchLive, fetchBoard, fetchCrew } from './cloud.js';
+import { gameNo, cityFor, dareText, shareText, inviteText, readLink } from './share.js';
 import { track } from './stats.js';
 import { FRUIT, fruitSvg } from './fruit.js';
 import { stampSvg, drawStamp, tally } from './passport.js';
@@ -31,9 +32,9 @@ import {
 
 const $ = (i) => document.getElementById(i),
   money = (n) => '$' + n.toLocaleString('en-US');
-// Share the address the player is on, unless this is a preview or an offline copy.
+// Share the address the player is on, unless this is a preview, an offline copy or the old vercel.app address.
 const SITE =
-  /^https:/.test(location.href) && window.top === window && !/claude/.test(location.host) ? location.host : CONFIG.SITE;
+  /^https:/.test(location.href) && window.top === window && !/claude|vercel\.app$/.test(location.host) ? location.host : CONFIG.SITE;
 const today = () => dayNumber();
 let route = null;
 const routeOf = (day, guest) => {
@@ -842,7 +843,8 @@ function finish() {
     plane = vt;
   } else buzz();
   record();
-  draw();
+  draw(); // saves the finished run, which crewSend reads
+  crewSend();
   $('end').scrollTop = 0;
   if (win) reveal(2900);
   fxs = [];
@@ -944,6 +946,182 @@ $('lf').onsubmit = async (e) => {
   showBoard();
 };
 if (!online) $('b-top').hidden = $('b-top2').hidden = true;
+/* ---------- links people send ---------- */
+const link = readLink(location.search);
+// Take it out of the address bar, so a refresh or a copied address starts clean.
+if (link.beat || link.crew) history.replaceState(history.state, '', location.pathname);
+/* The score to beat lasts for the day the link was opened. */
+if (link.beat) save('dare', { ...link.beat, day: today() });
+const dare = () => {
+  const d = load('dare', null);
+  return d?.day === today() ? d : null;
+};
+function dareLine() {
+  const d = dare(),
+    run = todaysRun();
+  $('dare').hidden = !d || run?.view === 'end';
+  if (!d) return;
+  const same = d.game === gameNo(today()),
+    city = cityFor(d.total);
+  $('dare').replaceChildren(
+    el('b', city ? `Yuh friend reach ${solid(city)}!` : 'Yuh friend set a score!'),
+    same ? `${money(d.total)} on today's route. Can yuh beat dem?` : `${money(d.total)} on game #${d.game}. Beat dat today!`,
+  );
+}
+function beatLine() {
+  const d = dare(),
+    gap = d ? S.total - d.total : 0;
+  // The person who made the link sees no message if they open it themselves.
+  const own = d && !gap && d.game === gameNo(S.day);
+  $('beat').hidden = !d || own || S.day !== d.day;
+  if (!d) return;
+  $('beat').textContent =
+    gap > 0
+      ? `Yuh beat yuh friend by ${money(gap)}! Send it back to dem.`
+      : gap < 0
+        ? `Yuh friend beat yuh by ${money(-gap)}. Try again tomorrow.`
+        : 'Yuh and yuh friend tie!';
+}
+/* ---------- crews ---------- */
+const crewsOn = online && CONFIG.CREWS,
+  MAX_CREWS = 5;
+const myCrews = () => load('crews', []);
+let crewAt = '',
+  crewAsk = 0,
+  joining = '';
+/* Sends today's score to every crew once. A crew joined after playing still gets it. */
+async function crewSend() {
+  const run = todaysRun(),
+    codes = myCrews().map((x) => x.c);
+  if (!crewsOn || run?.view !== 'end' || !codes.length) return;
+  const key = [run.day, ...codes].join();
+  if (load('crewsent', '') === key) return;
+  const r = await send({ type: 'crewrun', codes, day: isoDay(run.day), total: boardScore(run), id: boardId() });
+  if (r?.ok) save('crewsent', key);
+}
+function crewForm(code, name) {
+  crewAsk++;
+  joining = code || '';
+  $('ch').textContent = code ? `Join ${name}?` : 'Start a crew';
+  $('cw').textContent = code
+    ? 'Same 8 questions for everybody. See who fly farthest.'
+    : 'A private board for yuh family, friends or work chat.';
+  $('cnl').hidden = !!code;
+  $('cn').required = !code;
+  $('cn').value = '';
+  $('cy').value ||= load('name', '');
+  $('cb').textContent = code ? 'Join di crew' : 'Start mi crew';
+  $('cf').hidden = false;
+  $('cs').hidden = $('cp').hidden = true;
+  if (!$('crew').open) $('crew').showModal();
+}
+async function showCrew(code) {
+  const list = myCrews(),
+    mine = list.find((x) => x.c === code) ?? list[0];
+  if (!mine) return crewForm();
+  const turn = ++crewAsk;
+  crewAt = mine.c;
+  $('ch').textContent = mine.n;
+  $('cf').hidden = true;
+  $('cs').hidden = false;
+  $('ct').replaceChildren();
+  $('cq').replaceChildren();
+  $('cw').textContent = 'Loading…';
+  $('b-cnew').disabled = list.length >= MAX_CREWS;
+  $('b-cout').textContent = 'Leave crew';
+  $('cp').hidden = list.length < 2;
+  $('cp').replaceChildren(
+    ...list.map((x) => {
+      const b = el('button', x.n, x.c === mine.c ? 'on' : '');
+      b.type = 'button';
+      b.onclick = () => showCrew(x.c);
+      return b;
+    }),
+  );
+  if (!$('crew').open) $('crew').showModal();
+  await crewSend();
+  const b = await fetchCrew(mine.c, isoDay(today()));
+  if (turn !== crewAsk) return;
+  if (!b?.members) {
+    $('cw').textContent = b ? 'This crew is closed.' : "Can't reach yuh crew. Check yuh connection and try again.";
+    return;
+  }
+  const rank = (k) => {
+    const all = b.members.filter((m) => m[k] != null).sort((x, y) => y[k] - x[k]);
+    return all.map((m) => line(all.filter((x) => x[k] > m[k]).length + 1, m.n, m[k], m.n === mine.me));
+  };
+  const out = b.members.filter((m) => m.t == null).map((m) => m.n);
+  $('ct').replaceChildren(...rank('t'));
+  $('cq').replaceChildren(...rank('w'));
+  $('cw').textContent =
+    b.members.length < 2
+      ? 'Only you in here so far. Send di link to yuh group chat.'
+      : out.length
+        ? `Still to drive today: ${out.slice(0, 6).join(', ')}${out.length > 6 ? ` and ${out.length - 6} more` : ''}.`
+        : 'Everybody drive today!';
+}
+async function crewInvite(code) {
+  if (myCrews().some((x) => x.c === code)) return showCrew(code);
+  if (myCrews().length >= MAX_CREWS) return showCrew();
+  const b = await fetchCrew(code, isoDay(today()));
+  if (b?.members && S.view !== 'play' && !document.querySelector('dialog[open]')) crewForm(code, b.name);
+}
+$('b-crew').hidden = $('b-crew2').hidden = !crewsOn;
+$('b-crew').onclick = $('b-crew2').onclick = () => showCrew(crewAt);
+$('b-cx').onclick = () => $('crew').close();
+$('b-cnew').onclick = () => crewForm();
+$('cf').onsubmit = async (e) => {
+  e.preventDefault();
+  const tidy = (i) => $(i).value.replace(/’/g, "'").replace(/\s+/g, ' ').trim(),
+    me = tidy('cy');
+  $('cb').disabled = true;
+  $('cw').textContent = 'Sending…';
+  const r = await send({ type: 'crew', code: joining, crew: joining ? '' : tidy('cn'), name: me, id: boardId() });
+  $('cb').disabled = false;
+  if (!r?.ok) {
+    $('cw').textContent =
+      {
+        crew: "Can't use that crew name. Try another, with 2 to 16 letters or numbers.",
+        name: "Can't use that nickname. Try another, with 2 to 16 letters or numbers.",
+        taken: 'Somebody in di crew have that nickname. Try another.',
+        full: 'That crew is full.',
+      }[r?.why] ?? "That didn't go through. Try again.";
+    return;
+  }
+  save('name', me);
+  save('crews', [...myCrews().filter((x) => x.c !== r.code), { c: r.code, n: r.crew, me: r.name }]);
+  track(joining ? 'Crew joined' : 'Crew started');
+  showCrew(r.code);
+};
+$('b-ci').onclick = async () => {
+  const mine = myCrews().find((x) => x.c === crewAt),
+    text = inviteText(mine.n, mine.c, SITE);
+  try {
+    if (touch.matches && navigator.share) await navigator.share({ text });
+    else {
+      await navigator.clipboard.writeText(text);
+      $('cw').textContent = 'Invite copied. Paste it in di group chat.';
+    }
+  } catch (e) {
+    if (e.name !== 'AbortError') $('cw').textContent = text;
+  }
+};
+/* Leaving needs a second tap. */
+$('b-cout').onclick = async () => {
+  if ($('b-cout').textContent === 'Leave crew') return void ($('b-cout').textContent = 'Tap again to leave');
+  const code = crewAt;
+  $('b-cout').disabled = true;
+  const r = await send({ type: 'crewleave', code, id: boardId() });
+  $('b-cout').disabled = false;
+  if (!r?.ok) return void ($('cw').textContent = "That didn't go through. Try again.");
+  save(
+    'crews',
+    myCrews().filter((x) => x.c !== code),
+  );
+  crewAt = '';
+  if (myCrews().length) showCrew();
+  else $('crew').close();
+};
 /* ---------- passport ---------- */
 const record = () => {
   const book = load('pass', {});
@@ -1232,6 +1410,7 @@ const el = (t, txt, k) => {
   return e;
 };
 function homeText() {
+  dareLine();
   const run = todaysRun(),
     done = run?.view === 'end';
   $('b-day').textContent = done ? "See today's result" : run ? "Continue today's route" : "Drive today's route";
@@ -1403,6 +1582,7 @@ function result() {
     }),
   );
   makePic();
+  beatLine();
   const low = TIERS[TIERS.length - 1],
     next = [...TIERS].reverse().find((i) => i[0] > S.total);
   $('nxt').replaceChildren(
@@ -1486,7 +1666,7 @@ function postcard() {
       ),
     );
     box(0, 1190, 1080, 160, '#ffcf1a');
-    text('How far yuh reach?', 1262, 62, '#0d1b2a');
+    text(dareText(S.total) + (cityFor(S.total) ? '!' : ''), 1262, 62, '#0d1b2a');
     text(SITE, 1318, 38, '#0d1b2a', 'Outfit');
   } finally {
     useContext(main);
@@ -1494,9 +1674,13 @@ function postcard() {
   return cvs;
 }
 function share() {
-  const w = prize(),
-    sq = ['⬜', ...FRUIT.slice(1).map((x) => x.emoji)];
-  return `Run Di Fare, ${dateOf(S.day)} 🚕\n${w ? `Mi get di ${w[1]} stamp! 🛂` : 'Mi still a yard'}\n${Array.from({ length: 8 }, (_, i) => sq[Math.max(0, ...(S.log[i] || []).map((k) => k[1]))]).join('')}\n${money(S.total)} in fares${S.log.flat().some((k) => k[2]) ? ' (some under review)' : ''}\nHow far yuh reach?\nhttps://${SITE}`;
+  const sq = ['⬜', ...FRUIT.slice(1).map((x) => x.emoji)];
+  return shareText({
+    day: S.day,
+    total: S.total,
+    site: SITE,
+    fruits: Array.from({ length: 8 }, (_, i) => sq[Math.max(0, ...(S.log[i] || []).map((k) => k[1]))]).join(''),
+  });
 }
 
 $('lv').innerHTML = [1, 2, 3, 4]
@@ -1760,13 +1944,14 @@ const start = (d) => {
     } else if (S.view === 'end') cam = 8 * GAP;
   }
   last = performance.now();
-  if (S.view === 'home' && !d?.S && !still.matches) {
+  if (S.view === 'home' && !d?.S && !still.matches && !link.crew) {
     cold = vt;
     T = 1;
   } else root.classList.remove('cold');
   snap = 1;
   draw(true);
   requestAnimationFrame(frame);
+  if (link.crew && crewsOn) crewInvite(link.crew);
 };
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ S, f: [$('sq1').value, $('sa1').value] }));

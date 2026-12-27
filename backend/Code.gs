@@ -87,7 +87,7 @@ function doPost(e) {
     const raw = e.postData.contents;
     if (raw.length > 20000) return reply_({ ok: false });
     const body = JSON.parse(raw);
-    const save = { answer: saveAnswer_, question: saveQuestion_, run: saveRun_, email: saveEmail_, board: saveBoard_ }[body.type];
+    const save = { answer: saveAnswer_, question: saveQuestion_, run: saveRun_, email: saveEmail_, board: saveBoard_, crew: saveCrew_, crewrun: saveCrewRun_, crewleave: leaveCrew_ }[body.type];
     if (!save) return reply_({ ok: false });
     lock.waitLock(8000);
     if (busy_()) return reply_({ ok: false });
@@ -259,6 +259,119 @@ function getBoard_(day) {
   return board;
 }
 
+// Crews: private boards that friends join with a link. Anyone with the link can see the nicknames and scores.
+// To take down a crew or a nickname, put anything in its Hide column.
+const CREWS_MAX = 5000, CREW_SIZE = 100, CREW_ROWS_MAX = 20000;
+const CREW_CODE = /^[a-p]{10}$/, PLAYER_KEY = /^[a-z0-9-]{16,40}$/;
+const CREW_TABS = {
+  Crews: ['Crew code', 'Crew name', 'Started', 'Hide'],
+  'Crew members': ['Crew code', 'Player key', 'Nickname', 'Joined', 'Hide'],
+  'Crew scores': ['Day', 'Crew code', 'Player key', 'Score'],
+};
+function crewTab_(name) {
+  const book = SpreadsheetApp.openById(SHEET_ID), heads = CREW_TABS[name];
+  let sheet = book.getSheetByName(name);
+  if (!sheet) {
+    sheet = book.insertSheet(name);
+    sheet.getRange(1, 1, 1, heads.length).setValues([heads]);
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+const crewRows_ = (name) => rows_(crewTab_(name), CREW_TABS[name].length);
+// Everything is stored as text, so a code or a date is never turned into a number.
+function crewAdd_(name, used, lines) {
+  const sheet = crewTab_(name), at = used + 2, need = at + lines.length - 1;
+  if (sheet.getMaxRows() < need) sheet.insertRowsAfter(sheet.getMaxRows(), lines.length + 200);
+  const range = sheet.getRange(at, 1, lines.length, lines[0].length);
+  range.setNumberFormat('@');
+  range.setValues(lines);
+}
+const shown_ = (cell) => String(cell).trim() === '';
+const crewCache_ = (code, day) => 'crew' + code + day;
+const crewChanged_ = (code) =>
+  [today_(), daysAgo_(1)].forEach((d) => CacheService.getScriptCache().remove(crewCache_(code, d)));
+
+// Starts a crew when there's no code, otherwise joins one.
+function saveCrew_(b) {
+  const id = String(b.id);
+  if (!PLAYER_KEY.test(id)) return { ok: false };
+  const name = name_(b.name);
+  if (!name) return { ok: false, why: 'name' };
+  const crews = crewRows_('Crews'), members = crewRows_('Crew members');
+  if (members.length >= CREW_ROWS_MAX) return { ok: false };
+  let code = String(b.code || ''), crew;
+  if (code) {
+    const found = CREW_CODE.test(code) && crews.find((r) => r[0] === code && shown_(r[3]));
+    if (!found) return { ok: false };
+    crew = String(found[1]);
+    const inside = members.filter((r) => r[0] === code), me = inside.find((r) => r[1] === id);
+    if (me) return { ok: true, code, crew, name: String(me[2]) }; // already in: the first nickname stands
+    if (inside.some((r) => norm_(r[2]) === norm_(name))) return { ok: false, why: 'taken' };
+    if (inside.length >= CREW_SIZE) return { ok: false, why: 'full' };
+  } else {
+    crew = name_(b.crew);
+    if (!crew) return { ok: false, why: 'crew' };
+    if (crews.length >= CREWS_MAX) return { ok: false };
+    // Letters only, from a random id, so a code can't be guessed.
+    code = Utilities.getUuid().replace(/-/g, '').slice(-10).replace(/./g, (c) => 'abcdefghijklmnop'[parseInt(c, 16)]);
+    crewAdd_('Crews', crews.length, [[code, crew, today_()]]);
+  }
+  crewAdd_('Crew members', members.length, [[code, id, name, today_()]]);
+  crewChanged_(code);
+  return { ok: true, code, crew, name };
+}
+// One score a day for each crew the player is in. The first one stands.
+function saveCrewRun_(b) {
+  const day = String(b.day), total = Number(b.total), id = String(b.id);
+  if (day !== today_() && day !== daysAgo_(1)) return { ok: false };
+  if (!(total >= 0 && total <= 28000 && total % 500 === 0) || !PLAYER_KEY.test(id) || !Array.isArray(b.codes)) return { ok: false };
+  const members = crewRows_('Crew members'), rows = crewRows_('Crew scores');
+  const codes = [...new Set(b.codes.slice(0, 5).map(String))].filter(
+    (code) =>
+      members.some((r) => r[0] === code && r[1] === id) &&
+      !rows.some((r) => String(r[0]) === day && r[1] === code && r[2] === id),
+  );
+  if (!codes.length) return { ok: true };
+  if (rows.length + codes.length > CREW_ROWS_MAX) return { ok: false };
+  crewAdd_('Crew scores', rows.length, codes.map((code) => [day, code, id, total]));
+  const cutoff = daysAgo_(BOARD_DAYS), keep = rows.findIndex((r) => String(r[0]) >= cutoff);
+  const old = keep < 0 ? rows.length : keep;
+  if (old) crewTab_('Crew scores').deleteRows(2, old);
+  codes.forEach(crewChanged_);
+  return { ok: true };
+}
+function leaveCrew_(b) {
+  const at = crewRows_('Crew members').findIndex((r) => r[0] === String(b.code) && r[1] === String(b.id));
+  if (at >= 0) crewTab_('Crew members').deleteRows(at + 2, 1);
+  crewChanged_(String(b.code));
+  return { ok: true };
+}
+// Each member's score today (t) and since Monday (w). Never sends out the player keys.
+function getCrew_(code, day) {
+  if (!CREW_CODE.test(code)) return { gone: true };
+  const cache = CacheService.getScriptCache(), saved = cache.get(crewCache_(code, day));
+  if (saved) return JSON.parse(saved);
+  const crew = crewRows_('Crews').find((r) => r[0] === code && shown_(r[3]));
+  if (!crew) return { gone: true };
+  const date = new Date(day + 'T00:00:00Z');
+  const monday = new Date(date - ((date.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
+  const scores = crewRows_('Crew scores').filter((r) => r[1] === code && String(r[0]) >= monday && String(r[0]) <= day);
+  const members = crewRows_('Crew members')
+    .filter((r) => r[0] === code && shown_(r[4]))
+    .map((r) => {
+      const mine = scores.filter((s) => s[2] === r[1]), now = mine.find((s) => String(s[0]) === day);
+      return {
+        n: String(r[2]),
+        t: now ? Number(now[3]) : null,
+        w: mine.length ? mine.reduce((sum, s) => sum + Number(s[3]), 0) : null,
+      };
+    });
+  const result = { name: String(crew[1]), members };
+  cache.put(crewCache_(code, day), JSON.stringify(result), 30);
+  return result;
+}
+
 function saveEmail_(b) {
   const email = String(b.email || '').trim().toLowerCase();
   if (!EMAILS_ON || b.agreed !== true || email.length > 120 || !/^[^\s@=+\-][^\s@]*@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false };
@@ -272,6 +385,7 @@ function saveEmail_(b) {
 function doGet(e) {
   const day = String((e && e.parameter && e.parameter.day) || '');
   if (!/^\d{4}-\d\d-\d\d$/.test(day)) return reply_({ answers: [] });
+  if (e.parameter.crew) return reply_(getCrew_(String(e.parameter.crew), day));
   if (e.parameter.board) return reply_(getBoard_(day));
   const cache = CacheService.getScriptCache(), saved = cache.get('live' + day);
   if (saved) return reply_(JSON.parse(saved));

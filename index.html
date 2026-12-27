@@ -3,25 +3,26 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Run Di Fare</title>
+    <title>Run Di Fare: the daily Jamaican game where obvious answers don't pay</title>
     <meta
       name="claude:search"
       content="Run Di Fare is a Jamaican trivia game set in a full-screen illustrated coast road. You drive a route taxi through eight timed stops while day turns to night, naming the rarest right answer you can. Rarer answers fill more seats and pay more, and the fares buy a boarding pass abroad. Players can dispute an answer or suggest a question."
     />
     <meta
       name="description"
-      content="Name the answer nobody else will say. A Jamaican trivia road trip in a route taxi."
+      content="8 new questions every day. The rarer your answer, the farther you fly. Can you reach London?"
     />
     <meta name="theme-color" content="#ffcf1a" />
-    <meta property="og:title" content="Run Di Fare" />
+    <meta property="og:title" content="Run Di Fare: the daily Jamaican game where obvious answers don't pay" />
+    <meta property="og:site_name" content="Run Di Fare" />
     <meta
       property="og:description"
-      content="Name the answer nobody else will say. A Jamaican trivia road trip in a route taxi."
+      content="8 new questions every day. The rarer your answer, the farther you fly. Can you reach London?"
     />
-    <meta property="og:image" content="https://run-di-fare.vercel.app/assets/og.png" />
+    <meta property="og:image" content="https://rundifare.com/assets/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:url" content="https://run-di-fare.vercel.app/" />
+    <meta property="og:url" content="https://rundifare.com/" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="favicon.ico" sizes="48x48" />
@@ -86,6 +87,7 @@
       <div class="gap"></div>
 
       <section class="dash" id="home">
+        <p id="dare" hidden></p>
         <div class="cta">
           <button type="button" class="btn red" id="b-day">Drive today's route</button>
           <div class="two">
@@ -93,7 +95,8 @@
             ><button type="button" class="btn wht" id="b-sug">Add a question</button
             ><button type="button" class="btn wht" id="b-book">Mi passport</button
             ><button type="button" class="btn wht" id="b-snd"></button
-            ><button type="button" class="btn wht" id="b-top">Leaderboard</button>
+            ><button type="button" class="btn wht" id="b-top">Leaderboard</button
+            ><button type="button" class="btn wht" id="b-crew" hidden>Mi crew</button>
           </div>
         </div>
         <p id="best"></p>
@@ -147,10 +150,12 @@
         </div>
         <div class="stampx d" id="miss">No fare</div>
       </div>
+      <p id="beat" hidden></p>
       <p id="nxt"></p>
       <div class="acts">
         <button type="button" class="btn red" id="b-share">Share mi result</button
         ><button type="button" class="btn wht" id="b-top2">Leaderboard</button
+        ><button type="button" class="btn wht" id="b-crew2" hidden>Mi crew</button
         ><button type="button" class="btn wht" id="b-book2">Mi passport</button
         ><button type="button" class="btn wht" id="b-home">Home</button
         ><button type="button" class="btn wht" id="b-sug2">Add a question</button>
@@ -227,6 +232,34 @@
       <p id="ly" role="status"></p>
       <ol id="ll"></ol>
       <button type="button" class="btn wht" id="b-lx">Close</button>
+    </dialog>
+    <dialog id="crew" aria-labelledby="ch">
+      <h2 id="ch"></h2>
+      <div id="cp" hidden></div>
+      <p id="cw" role="status"></p>
+      <form id="cf" hidden>
+        <label for="cn" id="cnl"
+          >Crew name<input id="cn" minlength="2" maxlength="16" autocomplete="off" placeholder="Family chat"
+        /></label>
+        <label for="cy">Yuh nickname<input id="cy" minlength="2" maxlength="16" required autocomplete="off" /></label>
+        <button class="btn red" id="cb"></button>
+        <p class="fine">
+          Yuh nickname and daily score show to anybody with the crew link.
+          <a href="privacy.html" target="_blank" rel="noopener">Privacy</a>
+        </p>
+      </form>
+      <div id="cs" hidden>
+        <h3>Today</h3>
+        <ol id="ct"></ol>
+        <h3>This week</h3>
+        <ol id="cq"></ol>
+        <button type="button" class="btn red" id="b-ci">Invite di group chat</button>
+        <div class="pair">
+          <button type="button" class="btn wht" id="b-cnew">New crew</button
+          ><button type="button" class="btn wht" id="b-cout">Leave crew</button>
+        </div>
+      </div>
+      <button type="button" class="btn wht" id="b-cx">Close</button>
     </dialog>
     <dialog id="pics" aria-labelledby="ph">
       <h2 id="ph">Share yuh result</h2>

@@ -16,6 +16,7 @@ for (const f of [
   'stats',
   'rules',
   'daily',
+  'share',
   'audio',
   'fruit',
   'passport',

@@ -7,8 +7,10 @@ import { ROUTES, TIERS, PAY, STOPS } from '../src/rules.js';
 import { pickDaily, dayNumber, untilNext, isoDay, CYCLE, GUEST } from '../src/daily.js';
 import { match } from '../src/match.js';
 import { apply } from '../src/cloud.js';
+import { shareText, shareLink, readLink, dareText, gameNo } from '../src/share.js';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
+import { randomUUID } from 'node:crypto';
 
 const q = (text) => Q.find((x) => x.t.includes(text));
 
@@ -139,7 +141,7 @@ test('the sheet script counts repeats once, blocks formulas, and serves only rev
   const ctx = vm.createContext({
     SpreadsheetApp: {
       openById: () => ({
-        getSheetByName: (n) => (n === 'Leaderboard' && !tabs[n] ? null : tab(n)),
+        getSheetByName: (n) => (/^(Leaderboard|Crew)/.test(n) && !tabs[n] ? null : tab(n)),
         insertSheet: tab,
       }),
     },
@@ -166,7 +168,7 @@ test('the sheet script counts repeats once, blocks formulas, and serves only rev
       }),
     },
     ContentService: { createTextOutput: (s) => ({ setMimeType: () => JSON.parse(s) }), MimeType: { JSON: 1 } },
-    Utilities: { formatDate: (d) => new Date(Date.UTC(2026, 11, 24) + (d - now)).toISOString().slice(0, 10) },
+    Utilities: { getUuid: () => randomUUID(), formatDate: (d) => new Date(Date.UTC(2026, 11, 24) + (d - now)).toISOString().slice(0, 10) },
   });
   vm.runInContext(await readFile(new URL('../backend/Code.gs', import.meta.url), 'utf8'), ctx);
   const post = (body) => ctx.doPost({ postData: { contents: JSON.stringify(body) } });
@@ -240,6 +242,36 @@ test('the sheet script counts repeats once, blocks formulas, and serves only rev
   store.clear();
   assert.deepEqual(board().scores, [9000], 'hidden names are left out');
 
+  const key = (k) => k.padEnd(16, '0'),
+    crewPost = (body, k) => ({ ...post({ ...body, id: key(k) }) }),
+    crew = (code) => JSON.parse(JSON.stringify(ctx.doGet({ parameter: { day, crew: code } })));
+  const made = crewPost({ type: 'crew', crew: 'Family Chat', name: 'Miss Ivy' }, 'a');
+  assert.match(made.code, /^[a-p]{10}$/);
+  assert.equal(crewPost({ type: 'crew', crew: 'raas', name: 'Ivy' }, 'a').why, 'crew');
+  assert.equal(crewPost({ type: 'crew', code: made.code, name: 'miss ivy' }, 'b').why, 'taken');
+  assert.equal(crewPost({ type: 'crew', code: made.code, name: 'fuuuck' }, 'b').why, 'name');
+  assert.equal(crewPost({ type: 'crew', code: 'aaaaaaaaaa', name: 'Don' }, 'b').ok, false);
+  assert.equal(crewPost({ type: 'crew', code: made.code, name: 'Don' }, 'b').crew, 'Family Chat');
+  assert.equal(crewPost({ type: 'crew', code: made.code, name: 'Other' }, 'b').name, 'Don', 'joining twice changes nothing');
+  const drive = (total, k, on = day) => crewPost({ type: 'crewrun', codes: [made.code], day: on, total }, k);
+  tabs['Crew scores'] = [['Day'], ['2026-12-01', made.code, key('a'), 500], ['2026-12-20', made.code, key('a'), 9500]];
+  drive(4000, 'a', '2026-12-23');
+  drive(9000, 'a');
+  drive(28000, 'a');
+  drive(5000, 'stranger');
+  assert.equal(drive(750, 'b').ok, false);
+  assert.ok(!tabs['Crew scores'].some((r) => r[0] === '2026-12-01'), 'old days are deleted');
+  assert.deepEqual(crew(made.code), {
+    name: 'Family Chat',
+    members: [
+      { n: 'Miss Ivy', t: 9000, w: 13000 }, // the 20th was last week
+      { n: 'Don', t: null, w: null },
+    ],
+  });
+  crewPost({ type: 'crewleave', code: made.code }, 'b');
+  assert.equal(crew(made.code).members.length, 1);
+  assert.deepEqual(crew('aaaaaaaaaa'), { gone: true });
+
   const ok = (n) => ctx.name_(n) !== '';
   for (const n of [
     'Hancock',
@@ -278,6 +310,21 @@ test('the sheet script counts repeats once, blocks formulas, and serves only rev
   ])
     assert.ok(!ok(n), `${n} should be blocked`);
   assert.equal(ctx.doPost({ postData: { contents: 'not json' } }).ok, false);
+});
+
+test('the shared message explains the game, dares the reader and links to the score', () => {
+  const day = Date.parse('2026-12-26') / 864e5,
+    msg = (total) => shareText({ day, total, fruits: '🍈⬜🍋🫒🍋🍋⬜🍋', site: 'rundifare.com' });
+  assert.equal(gameNo(day), 3);
+  assert.match(msg(6500), /#3\nMi reach Grand Cayman 🇰🇾 wid \$6,500\n/);
+  assert.match(msg(6500), /Bet yuh cyaan reach Miami 👀\nhttps:\/\/rundifare\.com\/\?beat=6500&g=3$/);
+  assert.match(msg(500), /still a yard/);
+  assert.equal(dareText(28000), 'Come tek mi crown');
+  assert.equal(shareLink('x.co', day, 0), 'https://x.co/');
+  assert.deepEqual(readLink('?beat=6500&g=3'), { beat: { total: 6500, game: 3 } });
+  assert.deepEqual(readLink('?crew=abcdefghij'), { crew: 'abcdefghij' });
+  for (const s of ['', '?beat=999999&g=3', '?beat=6501&g=3', '?beat=500', '?crew=<b>', '?beat=x&g=y'])
+    assert.deepEqual(readLink(s), {}, s);
 });
 
 test('routes have eight stops and every prize can be won', () => {

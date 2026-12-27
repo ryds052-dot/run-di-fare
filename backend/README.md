@@ -31,6 +31,15 @@ Bad words are blocked by the two lists near the top of `Code.gs`. Add to them an
 
 Scores are worked out on the player's own device, so a determined person can fake one. Don't give prizes from this board.
 
+## Crews
+
+Private boards that friends join with a link. To switch them on:
+
+1. Paste the new `Code.gs` into Apps Script and deploy a **New version**, so the address stays the same.
+2. Set `CREWS` to `true` in `src/config.js` and publish the site.
+
+The script makes three tabs the first time they're needed: "Crews", "Crew members" and "Crew scores". To take down a crew or a nickname, type anything in its **Hide** column. Scores are deleted after about a week. As with the leaderboard, a determined person can fake a score.
+
 ## Email sign-up
 
 Off by default. Before turning it on, register with Jamaica's Office of the Information Commissioner, then set `EMAILS` in `src/config.js` and `EMAILS_ON` in `Code.gs` to `true` and deploy a new version.
